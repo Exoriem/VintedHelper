@@ -1,0 +1,100 @@
+'use strict';
+
+const $ = sel => document.querySelector(sel);
+const store = chrome.storage.local;
+let settings = { ...VH.DEFAULTS };
+let clearArmed = 0;
+
+const say = text => { $('#msg').textContent = text; };
+
+async function allItems() {
+    const all = await store.get(null);
+    return Object.fromEntries(Object.entries(all).filter(([k]) => k.startsWith(VH.PREFIX)));
+}
+
+async function showCount() {
+    $('#count').textContent = Object.keys(await allItems()).length.toLocaleString('pl-PL');
+}
+
+function render() {
+    document.querySelectorAll('[data-setting]').forEach(el => { el.checked = settings[el.dataset.setting]; });
+    document.querySelectorAll('[name=mode]').forEach(el => { el.checked = el.value === settings.mode; });
+    $('#dim-options').hidden = settings.mode !== 'dim';
+    $('#opacity').value = Math.round(settings.dimOpacity * 100);
+    $('#opacity-out').textContent = `${Math.round(settings.dimOpacity * 100)}%`;
+    $('#dwell').value = settings.dwellMs / 1000;
+    $('#dwell-out').textContent = `${(settings.dwellMs / 1000).toFixed(1).replace('.', ',')} s`;
+}
+
+function change(patch) {
+    settings = { ...settings, ...patch };
+    render();
+    store.set({ settings });
+}
+
+document.querySelectorAll('[data-setting]').forEach(el => {
+    el.onchange = () => change({ [el.dataset.setting]: el.checked });
+});
+document.querySelectorAll('[name=mode]').forEach(el => {
+    el.onchange = () => change({ mode: el.value });
+});
+$('#opacity').oninput = e => change({ dimOpacity: e.target.value / 100 });
+$('#dwell').oninput = e => change({ dwellMs: Math.round(e.target.value * 1000) });
+
+$('#export').onclick = async () => {
+    const items = Object.fromEntries(
+        Object.entries(await allItems()).map(([k, v]) => [k.slice(VH.PREFIX.length), v]));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, items })], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `vinted-helper-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    say('Zapisano plik z historią');
+};
+
+$('#import').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+        const incoming = VH.normalizeImport(JSON.parse(await file.text()));
+        const n = Object.keys(incoming).length;
+        if (!n) return say('W pliku nie ma żadnych ogłoszeń');
+        // Przy powtórkach wygrywa nowszy wpis.
+        const current = await allItems();
+        for (const [k, rec] of Object.entries(incoming)) {
+            if (current[k] && current[k].t >= rec.t) delete incoming[k];
+        }
+        await store.set({ ...incoming, dataRev: Date.now() });
+        await showCount();
+        say(`Wczytano ogłoszenia: ${n}`);
+    } catch (_) {
+        say('Nie udało się odczytać pliku');
+    }
+};
+
+$('#clear').onclick = async e => {
+    if (!clearArmed) {
+        e.target.textContent = 'Na pewno?';
+        clearArmed = setTimeout(() => {
+            clearArmed = 0;
+            e.target.textContent = 'Wyczyść';
+        }, 3000);
+        return;
+    }
+    clearTimeout(clearArmed);
+    clearArmed = 0;
+    e.target.textContent = 'Wyczyść';
+    await store.remove(Object.keys(await allItems()));
+    await store.set({ dataRev: Date.now() });
+    await showCount();
+    say('Historia wyczyszczona');
+};
+
+(async () => {
+    settings = { ...settings, ...(await store.get('settings')).settings };
+    render();
+    showCount();
+})();

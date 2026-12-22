@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Vinted Helper</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+    <h1>Vinted Helper</h1>
+    <label class="switch"><input type="checkbox" data-setting="enabled" aria-label="Włącz rozszerzenie"><i></i></label>
+</header>
+<main>
+    <p class="stat"><b id="count">…</b> <span>widzianych ogłoszeń w historii</span></p>
+
+    <fieldset class="seg">
+        <legend>Widziane ogłoszenia</legend>
+        <label><input type="radio" name="mode" value="hide"><span>Ukryj</span></label>
+        <label><input type="radio" name="mode" value="dim"><span>Przygaś</span></label>
+    </fieldset>
+
+    <div id="dim-options">
+        <label class="range"><span>Widoczność <output id="opacity-out"></output></span>
+            <input type="range" id="opacity" min="5" max="75" step="5"></label>
+        <label class="row"><span>Czarno-białe</span>
+            <span class="switch"><input type="checkbox" data-setting="grayscale"><i></i></span></label>
+    </div>
+
+    <label class="range"><span>Zalicz jako widziane po <output id="dwell-out"></output></span>
+        <input type="range" id="dwell" min="0.5" max="5" step="0.1"></label>
+
+    <label class="row"><span>Pokaż znowu po zmianie ceny</span>
+        <span class="switch"><input type="checkbox" data-setting="priceTracking"><i></i></span></label>
+    <label class="row"><span>Ukryj promowane</span>
+        <span class="switch"><input type="checkbox" data-setting="hidePromoted"><i></i></span></label>
+    <label class="row"><span>Działaj też na profilach</span>
+        <span class="switch"><input type="checkbox" data-setting="onProfiles"><i></i></span></label>
+</main>
+<footer>
+    <button type="button" id="export">Eksport</button>
+    <button type="button" id="import">Import</button>
+    <button type="button" id="clear" class="danger">Wyczyść</button>
+    <input type="file" id="file" accept=".json,.txt,application/json" hidden>
+    <p id="msg" role="status"></p>
+</footer>
+<script src="shared.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
