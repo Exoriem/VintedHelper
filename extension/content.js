@@ -5,8 +5,9 @@
     const FAV = 'button[aria-label*="ulubion" i], [data-testid*="favourite"]';
     const CARD_SELECTORS = [
         '[data-testid="grid-item"]',
-        '.feed-grid__item',
-        '.new-item-box__container',
+        // Vinted dokleja do klas zmienny przedrostek, np. "HmDNda_feed-grid__item".
+        '[class$="feed-grid__item"], [class*="feed-grid__item "]',
+        '[class*="new-item-box__container"]',
         'article',
     ];
     // Tu ukrywanie tylko by przeszkadzało.
@@ -106,7 +107,7 @@
                 const text = el.textContent;
                 if (/zobacz wszystkie\s*\d+\s*przedmiot/i.test(text) ||
                     (/wyświetl profil/i.test(text) && /ekspozycj/i.test(text))) {
-                    const row = el.closest('.feed-grid__item, [data-testid="grid-item"]');
+                    const row = el.closest('[data-testid="grid-item"], [class$="feed-grid__item"], [class*="feed-grid__item "]');
                     (row && idsIn(row).size === count ? row : el).toggleAttribute('data-vh-promoted', true);
                     break;
                 }
