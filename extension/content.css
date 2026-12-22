@@ -1,5 +1,7 @@
 /* Skrypt tylko oznacza karty atrybutami; o wyglądzie decydują atrybuty na <html>. */
 html[data-vh-mode="hide"] [data-vh-seen],
+html[data-vh-mode="hide"] [data-vh-cell="seen"],
+html[data-vh-promo] [data-vh-cell="promo"],
 html[data-vh-promo] [data-vh-promoted],
 html[data-vh-promo] [data-testid^="closet-promotion-"],
 html[data-vh-promo] [data-testid="grid-item"]:has([data-testid^="closet-promotion-"]),

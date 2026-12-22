@@ -65,6 +65,39 @@
         return parent && parent !== document.body && idsIn(parent).size === 1 ? parent : null;
     }
 
+    // Komórka siatki: najwyższe opakowanie, w którym jest tylko ta karta. Ukrycie samej
+    // karty zostawiałoby po niej puste miejsce.
+    function cellOf(card) {
+        const own = idsIn(card).size;
+        let cell = card;
+        for (let up = cell.parentElement; up && up !== document.body; up = up.parentElement) {
+            if (idsIn(up).size > own) return cell;
+            const alone = [...up.children].every(el => el === cell ||
+                (!el.textContent.trim() && !el.querySelector('img, svg, button, input')));
+            if (!alone) return cell;
+            cell = up;
+        }
+        return card;
+    }
+
+    function markCells(cards) {
+        const cells = new Map();
+        for (const card of cards) {
+            if (card.hasAttribute('data-vh-promoted')) cells.set(cellOf(card), 'promo');
+            else if (card.hasAttribute('data-vh-seen')) cells.set(cellOf(card), 'seen');
+        }
+        if (settings.hidePromoted) {
+            document.querySelectorAll('[data-testid^="closet-promotion-"]').forEach(el => {
+                if (!el.parentElement.closest('[data-testid^="closet-promotion-"]')) cells.set(cellOf(el), 'promo');
+            });
+        }
+        // Strona mogła użyć opakowania ponownie dla czegoś innego.
+        document.querySelectorAll('[data-vh-cell]').forEach(el => {
+            if (!cells.has(el)) el.removeAttribute('data-vh-cell');
+        });
+        cells.forEach((kind, el) => setAttr(el, 'data-vh-cell', kind));
+    }
+
     function priceOf(card) {
         const main = card.querySelector('[data-testid$="--price-text"]');
         const fromMain = main && VH.parsePrice(main.textContent);
@@ -174,6 +207,7 @@
             paint(card, id);
             track(card, id);
         }
+        markCells(cards.keys());
         updatePill();
     }
 

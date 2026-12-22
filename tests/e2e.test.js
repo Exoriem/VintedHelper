@@ -22,13 +22,17 @@ const closet = `<div data-testid="grid-item" class="Ab_feed-grid__item" id="row"
 function html(url) {
     let body;
     if (url.pathname.startsWith('/items/')) body = '<h1>Ogłoszenie</h1>';
-    else {
+    else if (url.pathname === '/wrapped') {
+        // Karty w dodatkowych opakowaniach, jak na koncie zalogowanym.
+        body = `<div class="grid">${[...Array(12)].map((_, i) =>
+            `<div class="cell"><div>${card(300 + i)}</div><span></span></div>`).join('')}<div class="cell"><div>${closetBox(903)}</div></div>${card(320)}</div>`;
+    } else {
         const base = url.searchParams.get('page') === '2' ? 200 : 100;
         body = `<div class="grid">${[...Array(12)].map((_, i) =>
             card(base + i, { fav: i === 1, promo: i === 2 })).join('')}${closet}</div>`;
     }
     return `<!doctype html><meta charset=utf-8><style>body{margin:0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-      .img{height:240px;background:#cbd}.closet{height:200px}</style><body>${body}`;
+      .img{height:240px;background:#cbd}.closet{height:200px}.cell{min-height:300px}</style><body>${body}`;
 }
 
 test('rozszerzenie', async t => {
@@ -126,6 +130,19 @@ test('rozszerzenie', async t => {
         await page.waitForTimeout(300);
         assert.deepEqual(await closets(), [true, true, true]);
         assert.equal(await visible(202), true);
+    });
+
+    await t.test('po ukrytych nie zostają puste miejsca', async () => {
+        await popup.evaluate(() => chrome.storage.local.set(Object.fromEntries(
+            [300, 301, 302, 304, 305, 307, 308, 309].map(id => [`i:${id}`, { t: 1, p: 50, c: 'zł' }]))));
+        await set({ hidePromoted: true, mode: 'hide' });
+        await open('/wrapped');
+        const left = () => page.evaluate(() => [...document.querySelectorAll('.grid > *')]
+            .filter(e => e.offsetHeight).map(e => `${Math.round(e.offsetLeft / 300)},${Math.round(e.offsetTop / 300)}`));
+        assert.deepEqual(await left(), ['0,0', '1,0', '2,0', '3,0', '0,1'], '303, 306, 310, 311, 320');
+        await page.locator('#vh-pill button').click();
+        assert.equal((await left()).length, 13, 'podgląd ukrytych, bez szafy');
+        await set({ hidePromoted: false, mode: 'dim' });
     });
 
     await t.test('otwarcie ogłoszenia liczy się jako widziane', async () => {
