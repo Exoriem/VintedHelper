@@ -14,8 +14,13 @@ async function checkUpdate() {
 }
 
 // Pomocnik z folderu updater/ (instaluj.bat) robi "git fetch" i "git pull".
-const helper = cmd => chrome.runtime.sendNativeMessage('com.exoriem.vintedhelper', { cmd })
-    .catch(() => ({ ok: false, error: 'no-helper' }));
+// Po kolei, bo dwa polecenia git naraz w jednym repozytorium się blokują.
+let queue = Promise.resolve();
+function helper(cmd) {
+    queue = queue.then(() => chrome.runtime.sendNativeMessage('com.exoriem.vintedhelper', { cmd })
+        .catch(() => ({ ok: false, error: 'no-helper' })));
+    return queue;
+}
 
 async function update() {
     const res = await helper('update');

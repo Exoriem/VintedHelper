@@ -36,6 +36,53 @@ const VH = {
         return `${p.toFixed(2).replace('.', ',')} ${c}`;
     },
 
+    // ---------- wyszukiwania i zestawy filtrów ----------
+    // Zestaw filtrów to lista par [parametr, wartość] z adresu, np. ['brand_ids[]', '53'].
+
+    CATALOG: 'https://www.vinted.pl/catalog',
+
+    isSearchUrl(url) {
+        return /^https:\/\/(www\.)?vinted\.pl\/(catalog|brand)\b/.test(url || '');
+    },
+
+    // Bez numeru strony i parametrów, które Vinted dopisuje sam.
+    cleanUrl(url) {
+        const u = new URL(url);
+        for (const key of ['page', 'time', 'search_id']) u.searchParams.delete(key);
+        u.hash = '';
+        return u;
+    },
+
+    // Marki, rozmiary, stany, kolory itd. oraz cena; bez frazy, kategorii i sortowania.
+    filtersOf(url) {
+        const pairs = [...new URL(url).searchParams].filter(([k, v]) => v &&
+            ((k.endsWith('[]') && !k.startsWith('catalog')) || /^(price_from|price_to|currency)$/.test(k)));
+        return pairs.some(([k]) => k !== 'currency') ? pairs : [];
+    },
+
+    hasFilters(url, pairs) {
+        if (!VH.isSearchUrl(url)) return false;
+        const params = new URL(url).searchParams;
+        return pairs.every(([k, v]) => k === 'currency' || params.getAll(k).includes(v));
+    },
+
+    addFilters(url, pairs) {
+        const u = VH.cleanUrl(VH.isSearchUrl(url) ? url : VH.CATALOG);
+        for (const [k, v] of pairs) {
+            if (!k.endsWith('[]')) u.searchParams.set(k, v);
+            else if (!u.searchParams.getAll(k).includes(v)) u.searchParams.append(k, v);
+        }
+        return u.href;
+    },
+
+    removeFilters(url, pairs) {
+        const u = VH.cleanUrl(url);
+        const drop = new Set(pairs.map(p => p.join('=')));
+        const keep = [...u.searchParams].filter(p => !drop.has(p.join('=')));
+        u.search = new URLSearchParams(keep).toString();
+        return u.href;
+    },
+
     // Przyjmuje eksport rozszerzenia albo dane starego skryptu Tampermonkey
     // (mapa id -> {priceNum|price, currency, updatedAt} lub sama tablica id).
     // Zwraca obiekt gotowy do storage.set().

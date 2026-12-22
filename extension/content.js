@@ -90,31 +90,6 @@
             !el.children.length && /^(promowane|promoted|wyróżnione)$/i.test(el.textContent.trim()));
     }
 
-    // Bloki "promowana szafa": od charakterystycznego napisu w górę do elementu z ogłoszeniami.
-    function markPromotedClosets() {
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        const starts = [];
-        while (walker.nextNode()) {
-            if (/zobacz wszystkie|wyświetl profil/i.test(walker.currentNode.data)) {
-                starts.push(walker.currentNode.parentElement);
-            }
-        }
-        for (const start of starts) {
-            for (let el = start; el && el !== document.body; el = el.parentElement) {
-                const count = idsIn(el).size;
-                if (count > 12) break; // to już cała lista wyników
-                if (count < 2) continue;
-                const text = el.textContent;
-                if (/zobacz wszystkie\s*\d+\s*przedmiot/i.test(text) ||
-                    (/wyświetl profil/i.test(text) && /ekspozycj/i.test(text))) {
-                    const row = el.closest('[data-testid="grid-item"], [class$="feed-grid__item"], [class*="feed-grid__item "]');
-                    (row && idsIn(row).size === count ? row : el).toggleAttribute('data-vh-promoted', true);
-                    break;
-                }
-            }
-        }
-    }
-
     // ---------- decyzje i oznaczanie ----------
 
     function decide(card, rec) {
@@ -199,7 +174,6 @@
             paint(card, id);
             track(card, id);
         }
-        if (settings.hidePromoted) markPromotedClosets();
         updatePill();
     }
 
@@ -400,6 +374,18 @@
             if (changes.settings) settings = { ...VH.DEFAULTS, ...changes.settings.newValue };
             if (changes.dataRev) newView(); // wyczyszczono lub zaimportowano historię
             if (changes.settings || changes.dataRev) schedule();
+        });
+        // Popup pyta o nazwy wybranych filtrów, żeby podpowiedzieć nazwę zapisu.
+        chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+            if (msg !== 'describe') return;
+            const chips = document.querySelectorAll(
+                '[data-testid^="catalog--selected-filter-"][data-testid$="--text"]');
+            reply({
+                title: document.querySelector('h1')?.textContent.trim() || '',
+                filters: [...chips]
+                    .filter(el => !/-filter-(query|catalogIds)-/.test(el.dataset.testid))
+                    .map(el => el.textContent.trim()),
+            });
         });
         document.addEventListener('visibilitychange', () => {
             onScreen.forEach(document.hidden ? stopTimer : startTimer);

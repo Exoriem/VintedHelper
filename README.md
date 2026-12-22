@@ -25,12 +25,13 @@ Firefox (128+, nietestowane): `about:debugging` → Ten Firefox → Tymczasowy d
 - Nie znika od razu, tylko w następnym widoku: po odświeżeniu, na kolejnej stronie, w nowym wyszukiwaniu.
 - Wraca z plakietką, jeśli zmieniła się cena. Ulubione nigdy nie są ukrywane.
 - Pasek w rogu strony pokazuje, ile ukryto, i pozwala je podejrzeć.
+- W zakładce **Zapisane** można zapisać wyszukiwanie (link z filtrami) oraz zestaw filtrów (marki, rozmiary, stany, cena…), który jednym kliknięciem dokłada się do obecnego wyszukiwania; drugie kliknięcie go zdejmuje.
 - Historia jest tylko w przeglądarce (`chrome.storage.local`). Historia starego skryptu jest przejmowana przy pierwszym wejściu na Vinted.
 
 ## Kod
 
 - `extension/content.js` – wykrywanie kart, zaliczanie i ukrywanie; `content.css` – wygląd na stronie
-- `extension/popup.*` – ustawienia, eksport i import
+- `extension/popup.*` – ustawienia, eksport i import; `saved.js` – zapisane wyszukiwania i filtry
 - `extension/shared.js` – ustawienia domyślne, ceny, format importu
 
 Testy (wymagają Playwrighta z Chromium): `node --test tests/*.test.js`. Test przycisku aktualizacji wymaga też PowerShella: `PWSH=/ścieżka/pwsh`.

@@ -5,7 +5,12 @@ const store = chrome.storage.local;
 let settings = { ...VH.DEFAULTS };
 let clearArmed = 0;
 
-const say = text => { $('#msg').textContent = text; };
+// Komunikat na dole, opcjonalnie z przyciskiem "Cofnij".
+function say(text, undo = null) {
+    $('#msg').textContent = text;
+    $('#undo').hidden = !undo;
+    $('#undo').onclick = undo;
+}
 
 async function allItems() {
     const all = await store.get(null);
@@ -44,7 +49,8 @@ $('#dwell').oninput = e => change({ dwellMs: Math.round(e.target.value * 1000) }
 $('#export').onclick = async () => {
     const items = Object.fromEntries(
         Object.entries(await allItems()).map(([k, v]) => [k.slice(VH.PREFIX.length), v]));
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, items })], { type: 'application/json' }));
+    const saved = await store.get(['searches', 'filters']);
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, items, ...saved })], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = `vinted-helper-${new Date().toISOString().slice(0, 10)}.json`;
@@ -59,9 +65,11 @@ $('#file').onchange = async e => {
     e.target.value = '';
     if (!file) return;
     try {
-        const incoming = VH.normalizeImport(JSON.parse(await file.text()));
+        const data = JSON.parse(await file.text());
+        const incoming = VH.normalizeImport(data);
         const n = Object.keys(incoming).length;
-        if (!n) return say('W pliku nie ma żadnych ogłoszeń');
+        const added = await importSaved(data);
+        if (!n && !added) return say('W pliku nie ma żadnych ogłoszeń');
         // Przy powtórkach wygrywa nowszy wpis.
         const current = await allItems();
         for (const [k, rec] of Object.entries(incoming)) {
@@ -69,7 +77,7 @@ $('#file').onchange = async e => {
         }
         await store.set({ ...incoming, dataRev: Date.now() });
         await showCount();
-        say(`Wczytano ogłoszenia: ${n}`);
+        say(`Wczytano ogłoszenia: ${n}${added ? `, zapisane: ${added}` : ''}`);
     } catch (_) {
         say('Nie udało się odczytać pliku');
     }

@@ -14,8 +14,10 @@ const card = (id, { fav = false, promo = false } = {}) => `
     ${promo ? '<p>Promowane</p>' : ''}<p data-testid="product-item-id-${id}--price-text">${prices[id] || '50,00 zł'}</p>
   </div></div>`;
 
-const closet = `<div class="feed-grid__item feed-grid__item--full-row" id="closet"><h3>Szafa Ani</h3>
-  ${[901, 902, 903].map(id => `<div><a href="/items/${id}-x">x</a></div>`).join('')}<a href="/member/9">Zobacz wszystkie 20 przedmiotów</a></div>`;
+// Jedna szafa w komórce siatki, druga luzem.
+const closetBox = n => `<div class="closet" data-testid="closet-promotion-${n}"><h3>Szafa</h3>
+  ${[1, 2, 3].map(i => `<div><a href="/items/${n}${i}-x">x</a></div>`).join('')}</div>`;
+const closet = `<div data-testid="grid-item" class="Ab_feed-grid__item" id="row">${closetBox(901)}</div>${closetBox(902)}`;
 
 function html(url) {
     let body;
@@ -26,7 +28,7 @@ function html(url) {
             card(base + i, { fav: i === 1, promo: i === 2 })).join('')}${closet}</div>`;
     }
     return `<!doctype html><meta charset=utf-8><style>body{margin:0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-      .img{height:240px;background:#cbd}#closet{grid-column:1/-1;height:200px}</style><body>${body}`;
+      .img{height:240px;background:#cbd}.closet{height:200px}</style><body>${body}`;
 }
 
 test('rozszerzenie', async t => {
@@ -112,16 +114,17 @@ test('rozszerzenie', async t => {
     });
 
     await t.test('promowane i promowane szafy', async () => {
+        const closets = () => page.evaluate(() => [...document.querySelectorAll('.closet, #row')].map(e => e.offsetHeight > 0));
         await open('/catalog?page=2');
-        assert.equal(await page.locator('#closet').isVisible(), true);
+        assert.deepEqual(await closets(), [true, true, true]);
         await set({ hidePromoted: true, mode: 'dim' });
         await page.waitForTimeout(300);
-        assert.equal(await page.locator('#closet').isVisible(), false);
+        assert.deepEqual(await closets(), [false, false, false]);
         assert.equal(await visible(202), false);
         assert.equal(await visible(200), true, 'przygaszone, nie ukryte');
         await set({ hidePromoted: false });
         await page.waitForTimeout(300);
-        assert.equal(await page.locator('#closet').isVisible(), true);
+        assert.deepEqual(await closets(), [true, true, true]);
         assert.equal(await visible(202), true);
     });
 
@@ -135,7 +138,8 @@ test('rozszerzenie', async t => {
         await open();
         assert.equal(await visible(111), true);
         await popup.reload();
-        if (process.env.SHOTS) await popup.screenshot({ path: `${process.env.SHOTS}/popup.png`, clip: { x: 0, y: 0, width: 300, height: 420 } });
+        await popup.locator('#tab-options').click();
+        if (process.env.SHOTS) await popup.screenshot({ path: `${process.env.SHOTS}/popup.png`, clip: { x: 0, y: 0, width: 340, height: 480 } });
         await popup.locator('header .switch').click();
         await page.waitForTimeout(300);
         assert.equal(await visible(111), false, 'działa od razu, bez odświeżania');
