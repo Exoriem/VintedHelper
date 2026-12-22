@@ -4,9 +4,18 @@ Rozszerzenie do przeglądarki, które ukrywa na vinted.pl ogłoszenia, które ju
 
 ## Instalacja (Chrome, Edge, Brave, Opera)
 
-1. Otwórz `chrome://extensions` i włącz **Tryb dewelopera**.
-2. Kliknij **Załaduj rozpakowane** i wskaż folder `extension`.
-3. Wyłącz stary skrypt w Tampermonkey, żeby nie działały oba naraz.
+1. Zainstaluj [Git](https://git-scm.com/downloads) i pobierz repozytorium: `git clone -b claude/stoic-dirac-4nlmji https://github.com/Exoriem/VintedHelper.git`
+2. Otwórz `chrome://extensions` i włącz **Tryb dewelopera**.
+3. Kliknij **Załaduj rozpakowane** i wskaż folder `extension` z pobranego repozytorium.
+4. Wyłącz stary skrypt w Tampermonkey, żeby nie działały oba naraz.
+
+5. Uruchom `instaluj.bat` (Windows, raz), żeby działał przycisk aktualizacji.
+
+## Aktualizacja
+
+Przy starcie przeglądarki rozszerzenie samo pobiera nową wersję i pokazuje powiadomienie. Gdy nowa wersja pojawi się później, w okienku rozszerzenia pojawia się przycisk **Aktualizuj**. Pomocnik z folderu `updater` robi wtedy `git pull`, a rozszerzenie i otwarta strona Vinted same się przeładowują. Można też zrobić `git pull` ręcznie i odświeżyć Vinted.
+
+Rozszerzenie rozpoznaje nową wersję po numerze, więc **każda zmiana musi podbić `version` w `manifest.json`**. Folderu nie przenoś; po przeniesieniu uruchom `instaluj.bat` ponownie.
 
 Firefox (128+, nietestowane): `about:debugging` → Ten Firefox → Tymczasowy dodatek → `extension/manifest.json`.
 
@@ -24,4 +33,4 @@ Firefox (128+, nietestowane): `about:debugging` → Ten Firefox → Tymczasowy d
 - `extension/popup.*` – ustawienia, eksport i import
 - `extension/shared.js` – ustawienia domyślne, ceny, format importu
 
-Testy (wymagają Playwrighta z Chromium): `node --test tests/*.test.js`
+Testy (wymagają Playwrighta z Chromium): `node --test tests/*.test.js`. Test przycisku aktualizacji wymaga też PowerShella: `PWSH=/ścieżka/pwsh`.

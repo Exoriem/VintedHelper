@@ -7,10 +7,11 @@
 </head>
 <body>
 <header>
-    <h1>Vinted Helper</h1>
+    <h1>Vinted Helper <small id="version"></small></h1>
     <label class="switch"><input type="checkbox" data-setting="enabled" aria-label="Włącz rozszerzenie"><i></i></label>
 </header>
 <main>
+    <div id="update" hidden><span id="update-text"></span> <button type="button" id="update-btn" hidden>Aktualizuj</button></div>
     <p class="stat"><b id="count">…</b> <span>widzianych ogłoszeń w historii</span></p>
 
     <fieldset class="seg">

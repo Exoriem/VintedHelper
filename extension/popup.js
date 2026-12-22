@@ -93,6 +93,37 @@ $('#clear').onclick = async e => {
     say('Historia wyczyszczona');
 };
 
+$('#version').textContent = chrome.runtime.getManifest().version;
+
+const UPDATE_ERRORS = {
+    'no-git': 'Aktualizacje: nie znaleziono programu Git',
+    'no-helper': 'Aby aktualizować stąd, uruchom instaluj.bat',
+    fetch: 'Nie udało się sprawdzić aktualizacji',
+    pull: 'Nie udało się pobrać aktualizacji',
+};
+
+function showUpdate(text, button = false) {
+    $('#update').hidden = !text;
+    $('#update-text').textContent = text;
+    $('#update-btn').hidden = !button;
+}
+
+async function checkRemote() {
+    const res = await chrome.runtime.sendMessage('remote-check');
+    if (!res?.ok) return showUpdate(UPDATE_ERRORS[res?.error] || UPDATE_ERRORS.fetch);
+    const isNew = res.latest && res.latest !== chrome.runtime.getManifest().version;
+    showUpdate(isNew ? `Jest nowa wersja ${res.latest}` : '', isNew);
+}
+
+$('#update-btn').onclick = async () => {
+    showUpdate('Pobieram…');
+    const res = await chrome.runtime.sendMessage('remote-update');
+    // Po udanej aktualizacji rozszerzenie się przeładuje i zamknie to okno.
+    showUpdate(res?.ok ? 'Pobrano, uruchamiam nową wersję…' : UPDATE_ERRORS[res?.error] || UPDATE_ERRORS.pull);
+};
+
+checkRemote();
+
 (async () => {
     settings = { ...settings, ...(await store.get('settings')).settings };
     render();

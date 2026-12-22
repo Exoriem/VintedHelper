@@ -2,19 +2,39 @@
   "manifest_version": 3,
   "name": "Vinted Helper – ukryj widziane",
   "short_name": "Vinted Helper",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Ukrywa ogłoszenia na Vinted, które już widziałeś(-aś), i pokazuje je znowu, gdy zmieni się cena.",
-  "permissions": ["storage", "unlimitedStorage"],
-  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "nativeMessaging",
+    "notifications"
+  ],
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
   "action": {
     "default_popup": "popup.html",
-    "default_icon": { "16": "icons/16.png", "48": "icons/48.png" }
+    "default_icon": {
+      "16": "icons/16.png",
+      "48": "icons/48.png"
+    }
   },
   "content_scripts": [
     {
-      "matches": ["https://www.vinted.pl/*", "https://vinted.pl/*"],
-      "js": ["shared.js", "content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://www.vinted.pl/*",
+        "https://vinted.pl/*"
+      ],
+      "js": [
+        "shared.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_end"
     }
   ],
@@ -22,7 +42,18 @@
     "gecko": {
       "id": "vinted-helper@exoriem",
       "strict_min_version": "128.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwVKxDQEqYJw6pwIAGqIZQFczkncj5PleS5Ec+NYBuF0t++qALhreLdRWp4q8RwgR/L0m+RhAS13/wFQ1av0fFcN76FTsJoT2ip4EsYl2NHvkvxLcYRKUkaVN9pN5v/Jcp7zKk4jpneJV6Sc9ZZn0gvZhPNnlcplaHfUoB2LoArn9tnKUU8DHxByVxjic7CdXUK7l1WeaNlNJ3QI1+pSPztPt50JU1NoXSuWBvUnWKtqJtiN9ophg/rvNoDFLY1t9hARUUmWwlUrCfQEoJPMjask8J1vCqDLMunfaCxpOmfr/l0jb+6B+7Zi6krKd1esO9Iw93Ud/fw5FSR9qp2+VIQIDAQAB",
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "background.js"
+    ]
   }
 }

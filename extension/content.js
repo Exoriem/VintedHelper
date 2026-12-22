@@ -374,7 +374,16 @@
         await store.remove(items.slice(0, items.length - VH.MAX_ITEMS).map(([k]) => k));
     }
 
+    // Na dysku jest nowsza wersja: rozszerzenie się przeładuje, a my odświeżymy stronę.
+    async function updating() {
+        const reply = await chrome.runtime.sendMessage('check-update').catch(() => null);
+        if (reply !== 'reloading') return false;
+        setTimeout(() => location.reload(), 1500);
+        return true;
+    }
+
     async function init() {
+        if (await updating()) return;
         settings = { ...VH.DEFAULTS, ...(await store.get('settings')).settings };
         await migrateUserscript();
         newView();
@@ -382,6 +391,11 @@
 
         chrome.storage.onChanged.addListener((changes, area) => {
             if (area !== 'local') return;
+            // Zaraz przeładuje się rozszerzenie: odśwież stronę, chyba że ktoś coś pisze.
+            if (changes.reloadedFor && !document.hidden &&
+                !document.activeElement?.matches('input, textarea, [contenteditable]')) {
+                setTimeout(() => location.reload(), 1500);
+            }
             if (changes.settings) settings = { ...VH.DEFAULTS, ...changes.settings.newValue };
             if (changes.dataRev) newView(); // wyczyszczono lub zaimportowano historię
             if (changes.settings || changes.dataRev) schedule();
