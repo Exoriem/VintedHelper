@@ -4,7 +4,7 @@ Rozszerzenie do przeglądarki, które ukrywa na vinted.pl ogłoszenia, które ju
 
 ## Instalacja (Chrome, Edge, Brave, Opera)
 
-1. Zainstaluj [Git](https://git-scm.com/downloads) i pobierz repozytorium: `git clone -b claude/stoic-dirac-4nlmji https://github.com/Exoriem/VintedHelper.git`
+1. Zainstaluj [Git](https://git-scm.com/downloads) i pobierz repozytorium: `git clone https://github.com/Exoriem/VintedHelper.git`
 2. Otwórz `chrome://extensions` i włącz **Tryb dewelopera**.
 3. Kliknij **Załaduj rozpakowane** i wskaż folder `extension` z pobranego repozytorium.
 4. Wyłącz stary skrypt w Tampermonkey, żeby nie działały oba naraz.
