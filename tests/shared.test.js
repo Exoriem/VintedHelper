@@ -11,6 +11,11 @@ test('parsePrice', () => {
     for (const text of ['rozmiar 38', 'zł', '', null]) assert.equal(VH.parsePrice(text), null);
 });
 
+test('isDrop: od 1 zł w dół', () => {
+    assert.ok(VH.isDrop(17.9, 16.9) && VH.isDrop(50, 35));
+    assert.ok(!VH.isDrop(50, 49.01) && !VH.isDrop(50, 50) && !VH.isDrop(50, 70));
+});
+
 test('normalizeImport: stary skrypt, eksport i śmieci', () => {
     assert.deepEqual(VH.normalizeImport({ 5: { priceNum: 10, currency: 'zł', updatedAt: 7 }, zle: {} }),
         { 'i:5': { t: 7, p: 10, c: 'zł' } });

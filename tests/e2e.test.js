@@ -95,6 +95,9 @@ test('rozszerzenie', async t => {
         prices[100] = '70,00 zł';
         await open();
         assert.equal(await visible(100), false, 'podwyżka');
+        prices[100] = '49,01 zł';
+        await open();
+        assert.equal(await visible(100), false, 'obniżka poniżej 1 zł');
         prices[100] = '35,00 zł';
         await open();
         assert.equal(await visible(100), true);

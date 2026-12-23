@@ -32,6 +32,11 @@ const VH = {
         return { p, c };
     },
 
+    // Obniżka o co najmniej 1 zł (w groszach, bo 17.9 - 16.9 to we float mniej niż 1).
+    isDrop(before, now) {
+        return Math.round((before - now) * 100) >= 100;
+    },
+
     formatPrice(p, c) {
         return `${p.toFixed(2).replace('.', ',')} ${c}`;
     },

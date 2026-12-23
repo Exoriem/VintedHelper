@@ -129,7 +129,7 @@
         if (!rec) return { seen: false };
         const cur = priceOf(card);
         if (settings.priceTracking && cur && rec.p != null && rec.c === cur.c &&
-            rec.p - cur.p >= 0.05) {
+            VH.isDrop(rec.p, cur.p)) {
             return {
                 seen: false,
                 price: `${VH.formatPrice(rec.p, rec.c)} → ${VH.formatPrice(cur.p, cur.c)}`,
