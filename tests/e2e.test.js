@@ -91,7 +91,10 @@ test('rozszerzenie', async t => {
         assert.equal(await visible(100), false);
     });
 
-    await t.test('zmiana ceny przywraca ogłoszenie z plakietką', async () => {
+    await t.test('obniżka ceny przywraca ogłoszenie z plakietką, podwyżka nie', async () => {
+        prices[100] = '70,00 zł';
+        await open();
+        assert.equal(await visible(100), false, 'podwyżka');
         prices[100] = '35,00 zł';
         await open();
         assert.equal(await visible(100), true);

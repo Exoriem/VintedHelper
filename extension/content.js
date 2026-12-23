@@ -129,10 +129,9 @@
         if (!rec) return { seen: false };
         const cur = priceOf(card);
         if (settings.priceTracking && cur && rec.p != null && rec.c === cur.c &&
-            Math.abs(cur.p - rec.p) >= 0.05) {
+            rec.p - cur.p >= 0.05) {
             return {
                 seen: false,
-                drop: cur.p < rec.p,
                 price: `${VH.formatPrice(rec.p, rec.c)} → ${VH.formatPrice(cur.p, cur.c)}`,
             };
         }
@@ -155,7 +154,6 @@
         if (d.seen && isFavourite(card)) d.seen = false;
         setAttr(card, 'data-vh-seen', d.seen);
         setAttr(card, 'data-vh-price', settings.priceTracking && d.price);
-        setAttr(card, 'data-vh-drop', Boolean(d.drop));
         setAttr(card, 'data-vh-promoted', settings.hidePromoted && isPromoted(card));
     }
 
