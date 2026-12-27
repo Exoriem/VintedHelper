@@ -33,35 +33,38 @@
     </form>
 </main>
 <main id="options" hidden>
-    <p class="stat"><b id="count">…</b> <span>widzianych ogłoszeń w historii</span></p>
-
-    <fieldset class="seg">
-        <legend>Widziane ogłoszenia</legend>
-        <label><input type="radio" name="mode" value="hide"><span>Ukryj</span></label>
-        <label><input type="radio" name="mode" value="dim"><span>Przygaś</span></label>
-    </fieldset>
-
-    <div id="dim-options">
-        <label class="range"><span>Widoczność <output id="opacity-out"></output></span>
-            <input type="range" id="opacity" min="5" max="75" step="5"></label>
-        <label class="row"><span>Czarno-białe</span>
-            <span class="switch"><input type="checkbox" data-setting="grayscale"><i></i></span></label>
-    </div>
-
-    <label class="range"><span>Zalicz jako widziane po <output id="dwell-out"></output></span>
-        <input type="range" id="dwell" min="0.5" max="5" step="0.1"></label>
-
-    <label class="row"><span>Pokaż znowu po obniżce ceny</span>
-        <span class="switch"><input type="checkbox" data-setting="priceTracking"><i></i></span></label>
-    <label class="row"><span>Ukryj promowane</span>
-        <span class="switch"><input type="checkbox" data-setting="hidePromoted"><i></i></span></label>
-    <label class="row"><span>Działaj też na profilach</span>
-        <span class="switch"><input type="checkbox" data-setting="onProfiles"><i></i></span></label>
-    <div class="buttons">
-        <button type="button" id="export">Eksport</button>
-        <button type="button" id="import">Import</button>
-        <button type="button" id="clear" class="danger">Wyczyść</button>
-    </div>
+    <section>
+        <h2>Widziane ogłoszenia</h2>
+        <div class="seg" role="radiogroup" aria-label="Widziane ogłoszenia">
+            <label><input type="radio" name="mode" value="hide"><span>Ukryj</span></label>
+            <label><input type="radio" name="mode" value="dim"><span>Przygaś</span></label>
+        </div>
+        <div id="dim-options">
+            <label class="range"><span>Widoczność <output id="opacity-out"></output></span>
+                <input type="range" id="opacity" min="5" max="75" step="5"></label>
+            <label class="row"><span>Czarno-białe</span>
+                <span class="switch"><input type="checkbox" data-setting="grayscale"><i></i></span></label>
+        </div>
+        <label class="range"><span>Zalicz jako widziane po <output id="dwell-out"></output></span>
+            <input type="range" id="dwell" min="0.5" max="5" step="0.1"></label>
+        <label class="row"><span>Pokaż znowu po obniżce ceny</span>
+            <span class="switch"><input type="checkbox" data-setting="priceTracking"><i></i></span></label>
+        <label class="row"><span>Ukrywaj też na profilach sprzedawców</span>
+            <span class="switch"><input type="checkbox" data-setting="onProfiles"><i></i></span></label>
+    </section>
+    <section>
+        <h2>Reklamy</h2>
+        <label class="row"><span>Ukryj promowane oferty i szafy</span>
+            <span class="switch"><input type="checkbox" data-setting="hidePromoted"><i></i></span></label>
+    </section>
+    <section>
+        <h2>Historia <span class="stat"><b id="count">…</b> widzianych</span></h2>
+        <div class="buttons">
+            <button type="button" id="export" title="Zapisz historię, wyszukiwania i zestawy filtrów do pliku">Eksport</button>
+            <button type="button" id="import" title="Wczytaj plik z eksportu">Import</button>
+            <button type="button" id="clear" class="danger" title="Usuń historię widzianych; wyszukiwania i filtry zostają">Wyczyść</button>
+        </div>
+    </section>
 </main>
 <footer>
     <input type="file" id="file" accept=".json,.txt,application/json" hidden>

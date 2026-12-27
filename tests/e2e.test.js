@@ -67,6 +67,8 @@ test('rozszerzenie', async t => {
         await page.addInitScript(() => localStorage.setItem('vinted_seen_items_v2',
             JSON.stringify({ 111: { priceNum: 50, currency: 'zł', updatedAt: 5 } })));
         await open();
+        await popup.evaluate(() => chrome.storage.local.remove(['migrated', 'i:111']));
+        await open();
         assert.equal((await db())['i:111'].p, 50);
         assert.equal(await visible(111), false);
     });
@@ -84,10 +86,10 @@ test('rozszerzenie', async t => {
     });
 
     await t.test('pasek pokazuje i chowa ukryte', async () => {
-        await page.locator('#vh-pill button').click();
+        await page.locator('#vh-pill button').first().click();
         assert.equal(await visible(100), true);
         if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/lista.png` });
-        await page.locator('#vh-pill button').click();
+        await page.locator('#vh-pill button').first().click();
         assert.equal(await visible(100), false);
     });
 
@@ -146,7 +148,7 @@ test('rozszerzenie', async t => {
         const left = () => page.evaluate(() => [...document.querySelectorAll('.grid > *')]
             .filter(e => e.offsetHeight).map(e => `${Math.round(e.offsetLeft / 300)},${Math.round(e.offsetTop / 300)}`));
         assert.deepEqual(await left(), ['0,0', '1,0', '2,0', '3,0', '0,1'], '303, 306, 310, 311, 320');
-        await page.locator('#vh-pill button').click();
+        await page.locator('#vh-pill button').first().click();
         assert.equal((await left()).length, 13, 'podgląd ukrytych, bez szafy');
         await set({ hidePromoted: false, mode: 'dim' });
     });

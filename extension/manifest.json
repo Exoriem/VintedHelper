@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Vinted Helper – ukryj widziane",
   "short_name": "Vinted Helper",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "Ukrywa ogłoszenia na Vinted, które już widziałeś(-aś), i pokazuje je znowu, gdy spadnie cena.",
   "permissions": [
     "storage",
@@ -35,7 +35,7 @@
       "css": [
         "content.css"
       ],
-      "run_at": "document_end"
+      "run_at": "document_start"
     }
   ],
   "browser_specific_settings": {

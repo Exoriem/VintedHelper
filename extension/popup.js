@@ -17,8 +17,14 @@ async function allItems() {
     return Object.fromEntries(Object.entries(all).filter(([k]) => k.startsWith(VH.PREFIX)));
 }
 
+// Same klucze czyta się wielokrotnie szybciej niż całą historię (getKeys: Chrome 130+).
+async function itemKeys() {
+    const keys = store.getKeys ? await store.getKeys() : Object.keys(await store.get(null));
+    return keys.filter(k => k.startsWith(VH.PREFIX));
+}
+
 async function showCount() {
-    $('#count').textContent = Object.keys(await allItems()).length.toLocaleString('pl-PL');
+    $('#count').textContent = (await itemKeys()).length.toLocaleString('pl-PL');
 }
 
 function render() {
@@ -95,10 +101,10 @@ $('#clear').onclick = async e => {
     clearTimeout(clearArmed);
     clearArmed = 0;
     e.target.textContent = 'Wyczyść';
-    await store.remove(Object.keys(await allItems()));
+    await store.remove(await itemKeys());
     await store.set({ dataRev: Date.now() });
     await showCount();
-    say('Historia wyczyszczona');
+    say('Historia wyczyszczona, zapisane zostały');
 };
 
 $('#version').textContent = chrome.runtime.getManifest().version;

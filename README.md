@@ -24,7 +24,8 @@ Firefox (128+, nietestowane): `about:debugging` → Ten Firefox → Tymczasowy d
 - Ogłoszenie jest „widziane”, gdy co najmniej połowa karty była na ekranie przez ustawiony czas (domyślnie 1,2 s) albo gdy je otworzysz.
 - Nie znika od razu, tylko w następnym widoku: po odświeżeniu, na kolejnej stronie, w nowym wyszukiwaniu.
 - Wraca z plakietką, jeśli cena spadła o co najmniej 1 zł (podwyżka go nie przywraca). Ulubione nigdy nie są ukrywane.
-- Pasek w rogu strony pokazuje, ile ukryto, i pozwala je podejrzeć.
+- Po powrocie z ogłoszenia do listy (przycisk „wstecz”) lista wygląda tak jak przed wyjściem.
+- Pasek w rogu strony pokazuje, ile ukryto, i pozwala je podejrzeć. Gdy na stronie nie ma nic nowego, daje przejść od razu na następną.
 - W zakładce **Zapisane** można zapisać wyszukiwanie (link z filtrami) oraz zestaw filtrów (marki, rozmiary, stany, cena…), który jednym kliknięciem dokłada się do obecnego wyszukiwania; drugie kliknięcie go zdejmuje.
 - Historia jest tylko w przeglądarce (`chrome.storage.local`). Historia starego skryptu jest przejmowana przy pierwszym wejściu na Vinted.
 

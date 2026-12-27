@@ -1,4 +1,8 @@
 /* Skrypt tylko oznacza karty atrybutami; o wyglądzie decydują atrybuty na <html>. */
+/* Karta czeka niewidoczna na decyzję, żeby widziane nie mignęły przed ukryciem. */
+html[data-vh-wait] [data-testid="grid-item"]:not([data-vh-done]) {
+    visibility: hidden !important;
+}
 html[data-vh-mode="hide"] [data-vh-seen],
 html[data-vh-mode="hide"] [data-vh-cell="seen"],
 html[data-vh-promo] [data-vh-cell="promo"],

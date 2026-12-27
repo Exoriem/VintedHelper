@@ -19,7 +19,7 @@
     let settings = { ...VH.DEFAULTS };
     // "Widok" to jedna strona wyników. Ogłoszenie zobaczone w bieżącym widoku nie znika
     // sprzed oczu, tylko dopiero w następnym (odświeżenie, kolejna strona, nowe szukanie).
-    let view = null; // { key, decisions: Map<id, decision>, committed: Set<id>, revealed }
+    let view = null; // { key, start, decisions: Map<id, decision>, committed: Set<id>, revealed }
     let epoch = 0;
 
     const itemIdOf = href => (String(href || '').match(/\/items\/(\d+)/) || [])[1] || null;
@@ -39,15 +39,32 @@
         return `${location.pathname}?${q}`;
     }
 
-    function newView() {
+    // Po cofnięciu (np. z ogłoszenia do listy) odtwarzamy poprzedni widok: bierzemy jego
+    // dawny początek, a to, co widziano od tamtej chwili, nadal jest pokazywane.
+    function newView(goingBack = false) {
         epoch++;
-        view = { key: viewKey(), decisions: new Map(), committed: new Set(), revealed: false };
+        const key = viewKey();
+        let starts = {};
+        try {
+            starts = JSON.parse(sessionStorage.getItem('vh-views')) || {};
+        } catch (_) { /* uszkodzone dane pomijamy */ }
+        const start = (goingBack && starts[key]) || Date.now();
+        delete starts[key];
+        const recent = [...Object.entries(starts), [key, start]].slice(-30);
+        try {
+            sessionStorage.setItem('vh-views', JSON.stringify(Object.fromEntries(recent)));
+        } catch (_) { /* brak miejsca: trudno, cofanie ukryje widziane */ }
+        view = { key, start, decisions: new Map(), committed: new Set(), revealed: false };
     }
 
     // ---------- odczyt karty ----------
 
+    let idsCache = new Map(); // ważne tylko w obrębie jednego, synchronicznego przebiegu
+
     function idsIn(el) {
+        if (idsCache.has(el)) return idsCache.get(el);
         const ids = new Set();
+        idsCache.set(el, ids);
         el.querySelectorAll(LINK).forEach(a => {
             const id = itemIdOf(a.getAttribute('href'));
             if (id) ids.add(id);
@@ -126,7 +143,7 @@
     // ---------- decyzje i oznaczanie ----------
 
     function decide(card, rec) {
-        if (!rec) return { seen: false };
+        if (!rec || rec.t >= view.start) return { seen: false };
         const cur = priceOf(card);
         if (settings.priceTracking && cur && rec.p != null && rec.c === cur.c &&
             VH.isDrop(rec.p, cur.p)) {
@@ -163,6 +180,7 @@
         setAttr(root, 'data-vh-mode', active && mode);
         setAttr(root, 'data-vh-gray', active && settings.grayscale);
         setAttr(root, 'data-vh-promo', active && settings.hidePromoted);
+        setAttr(root, 'data-vh-wait', active && (mode === 'hide' || settings.hidePromoted));
         root.style.setProperty('--vh-opacity', settings.dimOpacity);
     }
 
@@ -175,6 +193,7 @@
         applyRoot();
         if (!isActive()) return updatePill();
 
+        idsCache = new Map();
         const own = pageItemId();
         const cards = new Map(); // card -> id
         document.querySelectorAll(LINK).forEach(link => {
@@ -184,6 +203,7 @@
             if (card) cards.set(card, id);
         });
 
+        const cells = document.querySelectorAll('[data-testid="grid-item"]');
         const missing = [...new Set(cards.values())].filter(id => !view.decisions.has(id));
         if (missing.length) {
             const startedAt = epoch;
@@ -201,11 +221,15 @@
             if (Object.keys(fill).length) await store.set(fill);
         }
 
+        idsCache = new Map();
         for (const [card, id] of cards) {
             paint(card, id);
             track(card, id);
         }
-        markCells(cards.keys());
+        // W trakcie wczytywania strony nie wiadomo jeszcze, gdzie kończy się komórka.
+        if (document.readyState !== 'loading') markCells(cards.keys());
+        cells.forEach(el => setAttr(el, 'data-vh-done', true));
+        countCards(cards.keys());
         updatePill();
     }
 
@@ -244,6 +268,8 @@
     function startTimer(card) {
         const t = tracked.get(card);
         if (!t || t.timer || document.hidden || !isActive() || view.committed.has(t.id)) return;
+        // Przygaszonych nie zaliczamy drugi raz: punktem odniesienia zostaje dawna cena.
+        if (view.decisions.get(t.id)?.seen) return;
         t.timer = setTimeout(() => {
             t.timer = 0;
             if (card.isConnected && isActive()) commit(t.id, priceOf(card));
@@ -276,10 +302,23 @@
     // ---------- pasek "Ukryto N" ----------
 
     let pill = null;
+    let count = { seen: 0, fresh: 0 };
+
+    // Bez kart, których i tak nie widać, bo są promowane.
+    function countCards(cards) {
+        count = { seen: 0, fresh: 0 };
+        for (const card of cards) {
+            if (settings.hidePromoted &&
+                card.closest('[data-vh-promoted], [data-testid^="closet-promotion-"]')) continue;
+            count[card.hasAttribute('data-vh-seen') ? 'seen' : 'fresh']++;
+        }
+    }
+
+    const nextPageLink = () => document.querySelector(
+        'a[href][data-testid="catalog-pagination--next-page"]:not([aria-disabled="true"])');
 
     function updatePill() {
-        const total = isActive() && settings.mode === 'hide'
-            ? document.querySelectorAll('[data-vh-seen]').length : 0;
+        const total = isActive() && settings.mode === 'hide' ? count.seen : 0;
         if (!total) {
             if (pill) pill.host.style.display = 'none';
             return;
@@ -296,6 +335,7 @@
                     box-shadow: 0 6px 20px rgba(0,0,0,.3); font: 500 13px system-ui, sans-serif; }
                 button { border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer;
                     background: #007782; color: #fff; font: inherit; }
+                button[hidden] { display: none; }
                 button:hover { background: #008e9b; }`;
             const box = document.createElement('div');
             const label = document.createElement('span');
@@ -306,16 +346,21 @@
                 applyRoot();
                 updatePill();
             };
-            box.append(label, button);
+            const next = document.createElement('button');
+            next.type = 'button';
+            next.textContent = 'Następna strona →';
+            next.onclick = () => nextPageLink()?.click();
+            box.append(label, button, next);
             shadow.append(style, box);
             root.append(host);
-            pill = { host, label, button };
+            pill = { host, label, button, next };
         }
-        const nothingNew = [...view.decisions.values()].every(d => d.seen);
+        const nothingNew = !count.fresh;
         pill.host.style.display = '';
         pill.label.textContent = view.revealed ? `Widziane: ${total}`
             : nothingNew ? `Nic nowego – ukryto ${total}` : `Ukryto widziane: ${total}`;
         pill.button.textContent = view.revealed ? 'Ukryj' : 'Pokaż';
+        pill.next.hidden = !nothingNew || !nextPageLink();
     }
 
     // ---------- uruchamianie ----------
@@ -325,7 +370,7 @@
     let again = false;
 
     function schedule() {
-        if (!scanTimer) scanTimer = setTimeout(runScan, 60);
+        if (!scanTimer) scanTimer = setTimeout(runScan, 30);
     }
 
     async function runScan() {
@@ -340,6 +385,7 @@
         } catch (e) {
             if (!isAlive()) shutdown();
             else console.error('[Vinted Helper]', e);
+            root.removeAttribute('data-vh-wait'); // lepiej pokazać za dużo niż pustą stronę
         } finally {
             scanning = false;
             if (again) {
@@ -356,6 +402,7 @@
         mutations.disconnect();
         observer.disconnect();
         clearTimeout(scanTimer);
+        root.removeAttribute('data-vh-wait');
         onScreen.forEach(stopTimer);
     }
 
@@ -375,6 +422,7 @@
         const { prunedAt = 0 } = await store.get('prunedAt');
         if (Date.now() - prunedAt < 86400000) return;
         await store.set({ prunedAt: Date.now() });
+        if (store.getKeys && (await store.getKeys()).length <= VH.MAX_ITEMS) return;
         const items = Object.entries(await store.get(null)).filter(([k]) => k.startsWith(VH.PREFIX));
         if (items.length <= VH.MAX_ITEMS) return;
         items.sort((a, b) => a[1].t - b[1].t);
@@ -382,25 +430,24 @@
     }
 
     // Na dysku jest nowsza wersja: rozszerzenie się przeładuje, a my odświeżymy stronę.
-    async function updating() {
+    async function checkUpdate() {
         const reply = await chrome.runtime.sendMessage('check-update').catch(() => null);
-        if (reply !== 'reloading') return false;
-        setTimeout(() => location.reload(), 1500);
-        return true;
+        if (reply === 'reloading') setTimeout(() => location.reload(), 1500);
     }
 
+    const isTyping = () => document.activeElement?.matches('input, textarea, [contenteditable]');
+
     async function init() {
-        if (await updating()) return;
+        checkUpdate();
         settings = { ...VH.DEFAULTS, ...(await store.get('settings')).settings };
         await migrateUserscript();
-        newView();
+        newView(performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
         commitPageItem();
 
         chrome.storage.onChanged.addListener((changes, area) => {
             if (area !== 'local') return;
             // Zaraz przeładuje się rozszerzenie: odśwież stronę, chyba że ktoś coś pisze.
-            if (changes.reloadedFor && !document.hidden &&
-                !document.activeElement?.matches('input, textarea, [contenteditable]')) {
+            if (changes.reloadedFor && !document.hidden && !isTyping()) {
                 setTimeout(() => location.reload(), 1500);
             }
             if (changes.settings) settings = { ...VH.DEFAULTS, ...changes.settings.newValue };
@@ -420,17 +467,35 @@
             });
         });
         document.addEventListener('visibilitychange', () => {
+            // Karta w tle przegapiła aktualizację rozszerzenia: odśwież ją po powrocie.
+            if (!isAlive()) {
+                if (!document.hidden && !isTyping()) location.reload();
+                return;
+            }
             onScreen.forEach(document.hidden ? stopTimer : startTimer);
         });
         document.addEventListener('click', e => {
             if (e.target.closest?.(FAV)) setTimeout(schedule, 400);
         }, true);
-        addEventListener('popstate', schedule);
+        addEventListener('popstate', () => {
+            if (view.key !== viewKey()) {
+                newView(true);
+                commitPageItem();
+            }
+            schedule();
+        });
+        document.addEventListener('DOMContentLoaded', schedule);
 
-        mutations.observe(document.body, { childList: true, subtree: true });
+        mutations.observe(root, { childList: true, subtree: true });
         await runScan();
         prune().catch(() => {});
     }
 
-    init().catch(e => console.error('[Vinted Helper]', e));
+    // Zanim wczytają się ustawienia, a gdyby coś poszło nie tak, najwyżej na 3 sekundy.
+    if (isActive()) root.setAttribute('data-vh-wait', '');
+    setTimeout(() => { if (!view) root.removeAttribute('data-vh-wait'); }, 3000);
+    init().catch(e => {
+        root.removeAttribute('data-vh-wait');
+        if (isAlive()) console.error('[Vinted Helper]', e);
+    });
 })();
