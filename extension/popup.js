@@ -129,8 +129,8 @@ function showUpdate(text, button = false) {
 
 async function checkRemote() {
     const res = await chrome.runtime.sendMessage('remote-check');
-    if (!res?.ok) return showUpdate(updateError(res, 'fetch'));
-    const isNew = res.latest && res.latest !== chrome.runtime.getManifest().version;
+    if (!res?.ok || !res.latest) return showUpdate(updateError(res, 'fetch'));
+    const isNew = res.latest !== chrome.runtime.getManifest().version;
     showUpdate(isNew ? `Jest nowa wersja ${res.latest}` : '', isNew);
 }
 

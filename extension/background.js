@@ -13,8 +13,8 @@ async function checkUpdate() {
     return 'reloading';
 }
 
-// Pomocnik z folderu updater/ (instaluj.bat) robi "git fetch" i "git pull".
-// Po kolei, bo dwa polecenia git naraz w jednym repozytorium się blokują.
+// Pomocnik z folderu updater/ (instaluj.bat) pobiera nową wersję z GitHuba.
+// Po kolei, bo dwie aktualizacje naraz weszłyby sobie w drogę.
 let queue = Promise.resolve();
 function helper(cmd) {
     queue = queue.then(() => chrome.runtime.sendNativeMessage('com.exoriem.vintedhelper', { cmd })

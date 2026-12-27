@@ -1,13 +1,15 @@
-// Przycisk "Aktualizuj" od początku do końca: git, pomocnik w PowerShellu, przeładowanie.
+// Przycisk "Aktualizuj" od początku do końca: pomocnik w PowerShellu, pobranie, przeładowanie.
+// Osobno dla folderu z "git clone" i dla zwykłego folderu z rozpakowanego ZIP-a.
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const http = require('node:http');
 const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 
-test('przycisk aktualizacji', { skip: !process.env.PWSH && 'brak PWSH' }, async t => {
+for (const kind of ['git', 'zip']) test(`przycisk aktualizacji: ${kind}`, { skip: !process.env.PWSH && 'brak PWSH' }, async t => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vh-'));
     const at = (...p) => path.join(tmp, ...p);
     const git = (dir, ...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t',
@@ -20,6 +22,28 @@ test('przycisk aktualizacji', { skip: !process.env.PWSH && 'brak PWSH' }, async 
     git(at('dev'), 'branch', 'stary');
     git(tmp, 'clone', '-q', '-b', 'stary', at('dev'), at('user'));
     git(at('dev'), 'branch', '-D', 'stary');
+    if (kind === 'zip') {
+        // Lokalny "GitHub": manifest i ZIP z brancha main.
+        const server = http.createServer((req, res) => {
+            try {
+                if (req.url !== '/zip') res.setHeader('Content-Type', 'text/plain');
+                res.end(req.url === '/zip'
+                    ? execFileSync('git', ['-C', at('dev'), 'archive', '--format=zip', '--prefix=VintedHelper-main/', 'main'])
+                    : fs.readFileSync(at('dev/extension/manifest.json')));
+            } catch (_) {
+                res.writeHead(404).end();
+            }
+        });
+        await new Promise(r => server.listen(0, '127.0.0.1', r));
+        t.after(() => server.close());
+        const base = `http://127.0.0.1:${server.address().port}`;
+        fs.rmSync(at('user/.git'), { recursive: true });
+        const hostPs = fs.readFileSync(at('user/updater/host.ps1'), 'utf8')
+            .replace(/(\$rawManifest = ).*/, `$1'${base}/manifest'`).replace(/(\$zipUrl = ).*/, `$1'${base}/zip'`);
+        // Pomocnik też jest częścią ZIP-a, więc podmieniamy adresy i w źródle.
+        for (const d of ['dev', 'user']) fs.writeFileSync(at(d, 'updater/host.ps1'), hostPs);
+        git(at('dev'), 'commit', '-qam', 'adresy');
+    }
 
     const origin = fs.readFileSync(at('user/updater/install.ps1'), 'utf8').match(/chrome-extension:\/\/[a-p]{32}\//)[0];
     fs.writeFileSync(at('host.sh'), `#!/bin/sh\nexec "${process.env.PWSH}" -NoProfile -File "${at('user/updater/host.ps1')}"\n`, { mode: 0o755 });
@@ -53,13 +77,16 @@ test('przycisk aktualizacji', { skip: !process.env.PWSH && 'brak PWSH' }, async 
 
     fs.renameSync(at('dev'), at('dev-off'));
     await popup.reload();
-    await popup.getByText(/Nie udało się sprawdzić aktualizacji: fatal/).waitFor({ timeout: 10000 });
+    await popup.getByText(/Nie udało się sprawdzić aktualizacji: \S/).waitFor({ timeout: 10000 });
     fs.renameSync(at('dev-off'), at('dev'));
 
     const mf = at('dev/extension/manifest.json');
     fs.writeFileSync(mf, JSON.stringify({ ...JSON.parse(fs.readFileSync(mf)), version: '99.0' }));
     fs.appendFileSync(at('dev/extension/content.js'),
         `\ndocument.documentElement.setAttribute('data-test-version', chrome.runtime.getManifest().version);`);
+    fs.mkdirSync(at('dev/extension/nowy'));
+    fs.writeFileSync(at('dev/extension/nowy/plik.txt'), 'x');
+    git(at('dev'), 'add', '-A');
     git(at('dev'), 'commit', '-qam', '2');
 
     await popup.reload();
@@ -68,6 +95,8 @@ test('przycisk aktualizacji', { skip: !process.env.PWSH && 'brak PWSH' }, async 
     await popup.evaluate(() => document.querySelector('#update-btn').click());
     await page.bringToFront();
     await page.locator('html[data-test-version="99.0"]').waitFor({ timeout: 15000 });
+
+    assert.ok(fs.existsSync(at('user/extension/nowy/plik.txt')), 'nowe pliki też dochodzą');
 
     // Kolejna wersja wychodzi, gdy przeglądarka jest zamknięta.
     await ctx.close();

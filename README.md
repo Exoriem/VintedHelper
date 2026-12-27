@@ -4,7 +4,7 @@ Rozszerzenie do przeglądarki, które ukrywa na vinted.pl ogłoszenia, które ju
 
 ## Instalacja (Chrome, Edge, Brave, Opera)
 
-1. Zainstaluj [Git](https://git-scm.com/downloads) i pobierz repozytorium: `git clone https://github.com/Exoriem/VintedHelper.git`
+1. Pobierz [ZIP](https://github.com/Exoriem/VintedHelper/archive/refs/heads/main.zip) i rozpakuj go tam, gdzie folder ma zostać na stałe (albo użyj `git clone https://github.com/Exoriem/VintedHelper.git`).
 2. Otwórz `chrome://extensions` i włącz **Tryb dewelopera**.
 3. Kliknij **Załaduj rozpakowane** i wskaż folder `extension` z pobranego repozytorium.
 
@@ -12,7 +12,7 @@ Rozszerzenie do przeglądarki, które ukrywa na vinted.pl ogłoszenia, które ju
 
 ## Aktualizacja
 
-Przy starcie przeglądarki rozszerzenie samo pobiera nową wersję i pokazuje powiadomienie. Gdy nowa wersja pojawi się później, w okienku rozszerzenia pojawia się przycisk **Aktualizuj**. Pomocnik z folderu `updater` pobiera wtedy branch `main`, a rozszerzenie i otwarta strona Vinted same się przeładowują. Można też zrobić `git pull` ręcznie i odświeżyć Vinted.
+Przy starcie przeglądarki rozszerzenie samo pobiera nową wersję i pokazuje powiadomienie. Gdy nowa wersja pojawi się później, w okienku rozszerzenia pojawia się przycisk **Aktualizuj**. Pomocnik z folderu `updater` pobiera wtedy branch `main`, a rozszerzenie i otwarta strona Vinted same się przeładowują. Git nie jest do tego potrzebny.
 
 Rozszerzenie rozpoznaje nową wersję po numerze, więc **każda zmiana musi podbić `version` w `manifest.json`**. Folderu nie przenoś; po przeniesieniu uruchom `instaluj.bat` ponownie.
 
