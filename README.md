@@ -13,7 +13,7 @@ Rozszerzenie do przeglądarki, które ukrywa na vinted.pl ogłoszenia, które ju
 
 ## Aktualizacja
 
-Przy starcie przeglądarki rozszerzenie samo pobiera nową wersję i pokazuje powiadomienie. Gdy nowa wersja pojawi się później, w okienku rozszerzenia pojawia się przycisk **Aktualizuj**. Pomocnik z folderu `updater` robi wtedy `git pull`, a rozszerzenie i otwarta strona Vinted same się przeładowują. Można też zrobić `git pull` ręcznie i odświeżyć Vinted.
+Przy starcie przeglądarki rozszerzenie samo pobiera nową wersję i pokazuje powiadomienie. Gdy nowa wersja pojawi się później, w okienku rozszerzenia pojawia się przycisk **Aktualizuj**. Pomocnik z folderu `updater` pobiera wtedy branch `main`, a rozszerzenie i otwarta strona Vinted same się przeładowują. Można też zrobić `git pull` ręcznie i odświeżyć Vinted.
 
 Rozszerzenie rozpoznaje nową wersję po numerze, więc **każda zmiana musi podbić `version` w `manifest.json`**. Folderu nie przenoś; po przeniesieniu uruchom `instaluj.bat` ponownie.
 

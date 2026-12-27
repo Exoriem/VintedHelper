@@ -16,7 +16,10 @@ test('przycisk aktualizacji', { skip: !process.env.PWSH && 'brak PWSH' }, async 
     git(at('dev'), 'init', '-qb', 'main');
     git(at('dev'), 'add', '-A');
     git(at('dev'), 'commit', '-qm', '1');
-    git(tmp, 'clone', '-q', at('dev'), at('user'));
+    // Folder użytkownika stoi na branchu, który potem znika z GitHuba.
+    git(at('dev'), 'branch', 'stary');
+    git(tmp, 'clone', '-q', '-b', 'stary', at('dev'), at('user'));
+    git(at('dev'), 'branch', '-D', 'stary');
 
     const origin = fs.readFileSync(at('user/updater/install.ps1'), 'utf8').match(/chrome-extension:\/\/[a-p]{32}\//)[0];
     fs.writeFileSync(at('host.sh'), `#!/bin/sh\nexec "${process.env.PWSH}" -NoProfile -File "${at('user/updater/host.ps1')}"\n`, { mode: 0o755 });
@@ -47,6 +50,11 @@ test('przycisk aktualizacji', { skip: !process.env.PWSH && 'brak PWSH' }, async 
     await popup.reload();
     await popup.waitForTimeout(3000);
     assert.equal(await popup.locator('#update').isVisible(), false, 'brak nowej wersji');
+
+    fs.renameSync(at('dev'), at('dev-off'));
+    await popup.reload();
+    await popup.getByText(/Nie udało się sprawdzić aktualizacji: fatal/).waitFor({ timeout: 10000 });
+    fs.renameSync(at('dev-off'), at('dev'));
 
     const mf = at('dev/extension/manifest.json');
     fs.writeFileSync(mf, JSON.stringify({ ...JSON.parse(fs.readFileSync(mf)), version: '99.0' }));

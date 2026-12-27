@@ -116,6 +116,11 @@ const UPDATE_ERRORS = {
     pull: 'Nie udało się pobrać aktualizacji',
 };
 
+function updateError(res, fallback) {
+    const text = UPDATE_ERRORS[res?.error] || UPDATE_ERRORS[fallback];
+    return res?.detail ? `${text}: ${res.detail}` : text;
+}
+
 function showUpdate(text, button = false) {
     $('#update').hidden = !text;
     $('#update-text').textContent = text;
@@ -124,7 +129,7 @@ function showUpdate(text, button = false) {
 
 async function checkRemote() {
     const res = await chrome.runtime.sendMessage('remote-check');
-    if (!res?.ok) return showUpdate(UPDATE_ERRORS[res?.error] || UPDATE_ERRORS.fetch);
+    if (!res?.ok) return showUpdate(updateError(res, 'fetch'));
     const isNew = res.latest && res.latest !== chrome.runtime.getManifest().version;
     showUpdate(isNew ? `Jest nowa wersja ${res.latest}` : '', isNew);
 }
@@ -133,7 +138,7 @@ $('#update-btn').onclick = async () => {
     showUpdate('Pobieram…');
     const res = await chrome.runtime.sendMessage('remote-update');
     // Po udanej aktualizacji rozszerzenie się przeładuje i zamknie to okno.
-    showUpdate(res?.ok ? 'Pobrano, uruchamiam nową wersję…' : UPDATE_ERRORS[res?.error] || UPDATE_ERRORS.pull);
+    showUpdate(res?.ok ? 'Pobrano, uruchamiam nową wersję…' : updateError(res, 'pull'));
 };
 
 checkRemote();
