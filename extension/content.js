@@ -5,7 +5,7 @@
     const FAV = 'button[aria-label*="ulubion" i], [data-testid*="favourite"]';
     const CARD_SELECTORS = [
         '[data-testid="grid-item"]',
-        // Vinted dokleja do klas zmienny przedrostek, np. "HmDNda_feed-grid__item".
+        // Vntd dokleja do klas zmienny przedrostek, np. "HmDNda_feed-grid__item".
         '[class$="feed-grid__item"], [class*="feed-grid__item "]',
         '[class*="new-item-box__container"]',
         'article',
@@ -34,7 +34,7 @@
 
     function viewKey() {
         const q = new URLSearchParams(location.search);
-        // Vinted sam dopisuje te parametry po załadowaniu listy.
+        // Vntd sam dopisuje te parametry po załadowaniu listy.
         q.delete('time');
         q.delete('search_id');
         return `${location.pathname}?${q}`;
@@ -385,7 +385,7 @@
             await scan();
         } catch (e) {
             if (!isAlive()) shutdown();
-            else console.error('[Vinted Helper]', e);
+            else console.error('[Vntd Helper]', e);
             root.removeAttribute('data-vh-wait'); // lepiej pokazać za dużo niż pustą stronę
         } finally {
             scanning = false;
@@ -501,6 +501,6 @@
     setTimeout(() => { if (!view) root.removeAttribute('data-vh-wait'); }, 3000);
     init().catch(e => {
         root.removeAttribute('data-vh-wait');
-        if (isAlive()) console.error('[Vinted Helper]', e);
+        if (isAlive()) console.error('[Vntd Helper]', e);
     });
 })();

@@ -1,11 +1,11 @@
 'use strict';
 // Zakładka "Zapisane": wyszukiwania ({name, url}) i zestawy filtrów ({name, params}).
 
-let tab = null; // aktywna karta; url widać tylko dla vinted.pl
+let tab = null; // aktywna karta; url widać tylko dla strony Vntd
 let saved = { searches: [], filters: [] };
 
 const sameItem = (a, b) => (a.url ? a.url === b.url : JSON.stringify(a.params) === JSON.stringify(b.params));
-const isVinted = () => Boolean(tab?.url);
+const isVntd = () => Boolean(tab?.url);
 
 async function loadSaved() {
     saved = { searches: [], filters: [], ...(await store.get(['searches', 'filters'])) };
@@ -18,7 +18,7 @@ async function writeSaved(kind, list) {
 }
 
 function go(url) {
-    if (isVinted()) chrome.tabs.update(tab.id, { url });
+    if (isVntd()) chrome.tabs.update(tab.id, { url });
     else chrome.tabs.create({ url });
     window.close();
 }

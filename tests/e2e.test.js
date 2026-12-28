@@ -1,4 +1,4 @@
-// Prawdziwy Chromium z załadowanym rozszerzeniem na atrapie strony Vinted.
+// Prawdziwy Chromium z załadowanym rozszerzeniem na atrapie strony Vntd.
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
@@ -48,13 +48,13 @@ test('rozszerzenie', async t => {
 
     const page = await ctx.newPage();
     const errors = [];
-    page.on('console', m => m.type() === 'error' && m.text().includes('Vinted Helper') && errors.push(m.text()));
+    page.on('console', m => m.type() === 'error' && m.text().includes('Vntd Helper') && errors.push(m.text()));
     const open = async (p = '/catalog') => { await page.goto(`https://www.vinted.pl${p}`); await page.waitForTimeout(500); };
     const visible = id => page.locator(`[data-testid="product-item-id-${id}"]`).isVisible();
 
     const ext = await ctx.newPage();
     await ext.goto('chrome://extensions');
-    const extId = await ext.evaluate(async () => (await chrome.management.getAll()).find(e => e.name.startsWith('Vinted Helper'))?.id)
+    const extId = await ext.evaluate(async () => (await chrome.management.getAll()).find(e => e.name.startsWith('Vntd Helper'))?.id)
         .catch(() => null) || await ext.locator('extensions-item').first().getAttribute('id');
     const popup = ext;
     await popup.goto(`chrome-extension://${extId}/popup.html`);

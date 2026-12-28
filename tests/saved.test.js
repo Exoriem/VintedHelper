@@ -1,4 +1,4 @@
-// Zapisane wyszukiwania i zestawy filtrów. LIVE=1 sprawdza na prawdziwym Vinted.
+// Zapisane wyszukiwania i zestawy filtrów. LIVE=1 sprawdza na prawdziwym Vntd.
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
@@ -38,7 +38,7 @@ test('popup: zapis, wczytanie, dołożenie filtrów', async t => {
     const page = await ctx.newPage();
     const open = u => page.goto(`https://www.vinted.pl${u}`, { waitUntil: 'domcontentloaded' });
     const popup = await ctx.newPage();
-    // Popup otwarty jako karta sam byłby aktywny, więc wskazujemy mu kartę Vinted.
+    // Popup otwarty jako karta sam byłby aktywny, więc wskazujemy mu kartę Vntd.
     await popup.addInitScript(() => {
         const query = chrome.tabs.query.bind(chrome.tabs);
         chrome.tabs.query = () => query({ url: 'https://www.vinted.pl/*' });

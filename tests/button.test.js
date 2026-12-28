@@ -106,9 +106,9 @@ for (const kind of ['git', 'zip']) test(`przycisk aktualizacji: ${kind}`, { skip
     git(at('dev'), 'commit', '-qam', '3');
     ctx = await launch();
     await ctx.route('https://www.vinted.pl/**', r => r.fulfill({ contentType: 'text/html', body: '<!doctype html><body>x' }));
-    const vinted = await ctx.newPage();
-    await vinted.goto('https://www.vinted.pl/catalog');
-    await vinted.locator('html[data-test-version="100.0"]').waitFor({ timeout: 15000 });
+    const listing = await ctx.newPage();
+    await listing.goto('https://www.vinted.pl/catalog');
+    await listing.locator('html[data-test-version="100.0"]').waitFor({ timeout: 15000 });
     const after = await ctx.newPage();
     await after.goto(`${origin}popup.html`);
     assert.equal(await after.locator('#version').textContent(), '100.0');

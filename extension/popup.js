@@ -81,7 +81,7 @@ $('#export').onclick = async () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, items, ...saved })], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `vinted-helper-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `vntd-helper-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     say(tr('exported'));

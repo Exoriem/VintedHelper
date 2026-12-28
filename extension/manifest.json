@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "__MSG_name__",
-  "short_name": "Vinted Helper",
-  "version": "0.5.0",
+  "short_name": "Vntd Helper",
+  "version": "0.5.1",
   "description": "__MSG_description__",
   "permissions": [
     "storage",
@@ -42,7 +42,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "vinted-helper@exoriem",
+      "id": "vntd-helper@exoriem",
       "strict_min_version": "128.0",
       "data_collection_permissions": {
         "required": [

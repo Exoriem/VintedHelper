@@ -44,7 +44,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
 });
 
 // Raz na uruchomienie przeglądarki aktualizujemy się sami, a po przeładowaniu dajemy znać.
-// Pusty onStartup budzi ten skrypt od razu przy starcie; w razie czego obudzi go wejście na Vinted.
+// Pusty onStartup budzi ten skrypt od razu przy starcie; w razie czego obudzi go wejście na Vntd.
 chrome.runtime.onStartup.addListener(() => {});
 
 async function updateOncePerSession() {

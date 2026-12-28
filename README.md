@@ -1,6 +1,6 @@
-# Vinted Helper
+# Vntd Helper
 
-Rozszerzenie do przeglądarki, które ukrywa na vinted.pl ogłoszenia, które już widziałeś(-aś).
+Rozszerzenie do przeglądarki, które ukrywa na Vntd ogłoszenia, które już widziałeś(-aś).
 
 ## Instalacja (Chrome, Edge, Brave, Opera)
 
@@ -12,7 +12,7 @@ Rozszerzenie do przeglądarki, które ukrywa na vinted.pl ogłoszenia, które ju
 
 ## Aktualizacja
 
-Przy starcie przeglądarki rozszerzenie samo pobiera nową wersję i pokazuje powiadomienie. Gdy nowa wersja pojawi się później, w okienku rozszerzenia pojawia się przycisk **Aktualizuj**. Pomocnik z folderu `updater` pobiera wtedy branch `main`, a rozszerzenie i otwarta strona Vinted same się przeładowują. Git nie jest do tego potrzebny.
+Przy starcie przeglądarki rozszerzenie samo pobiera nową wersję i pokazuje powiadomienie. Gdy nowa wersja pojawi się później, w okienku rozszerzenia pojawia się przycisk **Aktualizuj**. Pomocnik z folderu `updater` pobiera wtedy branch `main`, a rozszerzenie i otwarta strona Vntd same się przeładowują. Git nie jest do tego potrzebny.
 
 Rozszerzenie rozpoznaje nową wersję po numerze, więc **każda zmiana musi podbić `version` w `manifest.json`**. Folderu nie przenoś; po przeniesieniu uruchom `instaluj.bat` ponownie.
 
@@ -27,7 +27,7 @@ Firefox (128+, nietestowane): `about:debugging` → Ten Firefox → Tymczasowy d
 - Pasek w rogu strony pokazuje, ile ukryto, i pozwala je podejrzeć. Gdy na stronie nie ma nic nowego, daje przejść od razu na następną.
 - W zakładce **Zapisane** można zapisać wyszukiwanie (link z filtrami) oraz zestaw filtrów (marki, rozmiary, stany, cena…), który jednym kliknięciem dokłada się do obecnego wyszukiwania; drugie kliknięcie go zdejmuje.
 - Interfejs jest po polsku albo po angielsku: domyślnie według języka przeglądarki, do zmiany w ustawieniach.
-- Historia jest tylko w przeglądarce (`chrome.storage.local`). Historia starego skryptu jest przejmowana przy pierwszym wejściu na Vinted.
+- Historia jest tylko w przeglądarce (`chrome.storage.local`). Historia starego skryptu jest przejmowana przy pierwszym wejściu na Vntd.
 
 ## Kod
 

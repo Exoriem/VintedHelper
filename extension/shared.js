@@ -51,7 +51,7 @@ const VH = {
         return /^https:\/\/(www\.)?vinted\.pl\/(catalog|brand)\b/.test(url || '');
     },
 
-    // Bez numeru strony i parametrów, które Vinted dopisuje sam.
+    // Bez numeru strony i parametrów, które Vntd dopisuje sam.
     cleanUrl(url) {
         const u = new URL(url);
         for (const key of ['page', 'time', 'search_id']) u.searchParams.delete(key);

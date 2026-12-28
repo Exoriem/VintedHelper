@@ -50,7 +50,7 @@ function Update-Folder([bool]$install) {
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $failed = 'fetch'
-    $tmp = Join-Path ([IO.Path]::GetTempPath()) ('vinted-helper-' + [Guid]::NewGuid())
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ('vntd-helper-' + [Guid]::NewGuid())
     try {
         if (-not $install) {
             $json = (Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri $rawManifest).Content
