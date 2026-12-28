@@ -1,6 +1,6 @@
 # Vntd Helper
 
-Rozszerzenie do przeglądarki, które ukrywa na Vntd ogłoszenia, które już widziałeś(-aś).
+Rozszerzenie do przeglądarki, które ukrywa na Vinted ogłoszenia, które już widziałeś(-aś).
 
 ## Instalacja (Chrome, Edge, Brave, Opera)
 
