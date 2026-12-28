@@ -30,7 +30,7 @@ for (const kind of ['git', 'zip']) test(`przycisk aktualizacji: ${kind}`, { skip
             try {
                 if (req.url !== '/zip') res.setHeader('Content-Type', 'text/plain');
                 res.end(req.url === '/zip'
-                    ? execFileSync('git', ['-C', at('dev'), 'archive', '--format=zip', '--prefix=VintedHelper-main/', 'main'])
+                    ? execFileSync('git', ['-C', at('dev'), 'archive', '--format=zip', '--prefix=VntdHelper-main/', 'main'])
                     : fs.readFileSync(at('dev/extension/manifest.json')));
             } catch (_) {
                 res.writeHead(404).end();
@@ -70,7 +70,7 @@ for (const kind of ['git', 'zip']) test(`przycisk aktualizacji: ${kind}`, { skip
     await page.goto('https://www.vinted.pl/catalog');
 
     await popup.goto(`${origin}popup.html`);
-    await popup.getByText('uruchom instaluj.bat').waitFor({ timeout: 5000 });
+    await popup.getByText('uruchom allow_auto_updates.bat').waitFor({ timeout: 5000 });
     fs.writeFileSync(hostFile, host);
 
     await popup.reload();

@@ -16,7 +16,7 @@ async function checkUpdate() {
     return 'reloading';
 }
 
-// Pomocnik z folderu updater/ (instaluj.bat) pobiera nową wersję z GitHuba.
+// Pomocnik z folderu updater/ (allow_auto_updates.bat) pobiera nową wersję z GitHuba.
 // Po kolei, bo dwie aktualizacje naraz weszłyby sobie w drogę.
 let queue = Promise.resolve();
 function helper(cmd) {

@@ -3,7 +3,7 @@
   "default_locale": "en",
   "name": "__MSG_name__",
   "short_name": "Vntd Helper",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "__MSG_description__",
   "permissions": [
     "storage",

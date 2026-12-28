@@ -3,8 +3,8 @@
 $ErrorActionPreference = 'Continue'
 $env:GIT_TERMINAL_PROMPT = '0'
 $repo = Split-Path -Parent $PSScriptRoot
-$rawManifest = 'https://raw.githubusercontent.com/Exoriem/VintedHelper/main/extension/manifest.json'
-$zipUrl = 'https://github.com/Exoriem/VintedHelper/archive/refs/heads/main.zip'
+$rawManifest = 'https://raw.githubusercontent.com/Exoriem/VntdHelper/main/extension/manifest.json'
+$zipUrl = 'https://github.com/Exoriem/VntdHelper/archive/refs/heads/main.zip'
 
 function Read-Exact($stream, [int]$count) {
     $buf = New-Object byte[] $count

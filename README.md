@@ -4,17 +4,17 @@ Rozszerzenie do przeglądarki, które ukrywa na Vntd ogłoszenia, które już wi
 
 ## Instalacja (Chrome, Edge, Brave, Opera)
 
-1. Pobierz [ZIP](https://github.com/Exoriem/VintedHelper/archive/refs/heads/main.zip) i rozpakuj go tam, gdzie folder ma zostać na stałe (albo użyj `git clone https://github.com/Exoriem/VintedHelper.git`).
+1. Pobierz [ZIP](https://github.com/Exoriem/VntdHelper/archive/refs/heads/main.zip) i rozpakuj go tam, gdzie folder ma zostać na stałe (albo użyj `git clone https://github.com/Exoriem/VntdHelper.git`).
 2. Otwórz `chrome://extensions` i włącz **Tryb dewelopera**.
 3. Kliknij **Załaduj rozpakowane** i wskaż folder `extension` z pobranego repozytorium.
 
-4. Uruchom `instaluj.bat` (Windows, raz), żeby działał przycisk aktualizacji.
+4. Uruchom `allow_auto_updates.bat` (Windows, raz), żeby działał przycisk aktualizacji.
 
 ## Aktualizacja
 
 Przy starcie przeglądarki rozszerzenie samo pobiera nową wersję i pokazuje powiadomienie. Gdy nowa wersja pojawi się później, w okienku rozszerzenia pojawia się przycisk **Aktualizuj**. Pomocnik z folderu `updater` pobiera wtedy branch `main`, a rozszerzenie i otwarta strona Vntd same się przeładowują. Git nie jest do tego potrzebny.
 
-Rozszerzenie rozpoznaje nową wersję po numerze, więc **każda zmiana musi podbić `version` w `manifest.json`**. Folderu nie przenoś; po przeniesieniu uruchom `instaluj.bat` ponownie.
+Rozszerzenie rozpoznaje nową wersję po numerze, więc **każda zmiana musi podbić `version` w `manifest.json`**. Folderu nie przenoś; po przeniesieniu uruchom `allow_auto_updates.bat` ponownie.
 
 Firefox (128+, nietestowane): `about:debugging` → Ten Firefox → Tymczasowy dodatek → `extension/manifest.json`.
 
