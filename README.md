@@ -26,12 +26,14 @@ Firefox (128+, nietestowane): `about:debugging` → Ten Firefox → Tymczasowy d
 - Po powrocie z ogłoszenia do listy (przycisk „wstecz”) lista wygląda tak jak przed wyjściem.
 - Pasek w rogu strony pokazuje, ile ukryto, i pozwala je podejrzeć. Gdy na stronie nie ma nic nowego, daje przejść od razu na następną.
 - W zakładce **Zapisane** można zapisać wyszukiwanie (link z filtrami) oraz zestaw filtrów (marki, rozmiary, stany, cena…), który jednym kliknięciem dokłada się do obecnego wyszukiwania; drugie kliknięcie go zdejmuje.
+- Interfejs jest po polsku albo po angielsku: domyślnie według języka przeglądarki, do zmiany w ustawieniach.
 - Historia jest tylko w przeglądarce (`chrome.storage.local`). Historia starego skryptu jest przejmowana przy pierwszym wejściu na Vinted.
 
 ## Kod
 
 - `extension/content.js` – wykrywanie kart, zaliczanie i ukrywanie; `content.css` – wygląd na stronie
 - `extension/popup.*` – ustawienia, eksport i import; `saved.js` – zapisane wyszukiwania i filtry
+- `extension/i18n.js` – teksty po polsku i angielsku
 - `extension/shared.js` – ustawienia domyślne, ceny, format importu
 
 Testy (wymagają Playwrighta z Chromium): `node --test tests/*.test.js`. Test przycisku aktualizacji wymaga też PowerShella: `PWSH=/ścieżka/pwsh`.

@@ -33,11 +33,11 @@ function renderList(kind, emptyText, makeMain) {
         del.type = 'button';
         del.className = 'del';
         del.textContent = '✕';
-        del.setAttribute('aria-label', `Usuń: ${item.name}`);
+        del.setAttribute('aria-label', tr('removeItem', item.name));
         del.onclick = async () => {
             const before = saved[kind];
             await writeSaved(kind, before.filter(x => x !== item));
-            say('Usunięto', async () => {
+            say(tr('removed'), async () => {
                 await writeSaved(kind, before);
                 say('');
             });
@@ -55,7 +55,7 @@ function renderList(kind, emptyText, makeMain) {
 }
 
 function renderSaved() {
-    renderList('searches', 'Wyszukaj coś na Vinted i zapisz tutaj.', item => {
+    renderList('searches', tr('noSearches'), item => {
         const a = document.createElement('a');
         a.href = item.url;
         a.target = '_blank';
@@ -66,7 +66,7 @@ function renderSaved() {
         };
         return a;
     });
-    renderList('filters', 'Zaznacz filtry na Vinted i zapisz je jako zestaw.', item => {
+    renderList('filters', tr('noFilters'), item => {
         const b = document.createElement('button');
         const on = VH.hasFilters(tab?.url, item.params);
         b.type = 'button';
@@ -84,7 +84,7 @@ async function openForm(kind) {
     const info = await chrome.tabs.sendMessage(tab.id, 'describe').catch(() => null) || { title: '', filters: [] };
     const phrase = url.searchParams.get('search_text') || info.title;
     const words = kind === 'searches' ? [phrase, ...info.filters] : info.filters;
-    $('#save-label').textContent = kind === 'searches' ? 'Nazwa wyszukiwania' : 'Nazwa zestawu filtrów';
+    $('#save-label').textContent = tr(kind === 'searches' ? 'searchName' : 'filterName');
     $('#save-name').value = words.filter(Boolean).join(', ').slice(0, 80);
     $('#save-form').hidden = false;
     $('#save-name').select();
@@ -95,7 +95,7 @@ async function openForm(kind) {
         const item = kind === 'searches' ? { name, url: url.href } : { name, params: VH.filtersOf(url.href) };
         $('#save-form').hidden = true;
         await writeSaved(kind, [item, ...saved[kind].filter(x => !sameItem(x, item))]);
-        say('Zapisano');
+        say(tr('saved'));
     };
 }
 
@@ -133,6 +133,6 @@ $('#save-cancel').onclick = () => { $('#save-form').hidden = true; };
 
 showTab('saved');
 (async () => {
-    [[tab]] = await Promise.all([chrome.tabs.query({ active: true, currentWindow: true }), loadSaved()]);
+    [[tab]] = await Promise.all([chrome.tabs.query({ active: true, currentWindow: true }), loadSaved(), ready]);
     renderSaved();
 })();

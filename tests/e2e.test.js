@@ -4,6 +4,8 @@ const assert = require('node:assert');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
+process.env.LANGUAGE = 'pl'; // język przeglądarki, a więc i rozszerzenia
+
 const EXT = path.join(__dirname, '../extension');
 let prices = {};
 

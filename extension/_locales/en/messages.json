@@ -1,0 +1,4 @@
+{
+  "name": { "message": "Vinted Helper – hide seen items" },
+  "description": { "message": "Hides Vinted listings you have already seen and shows them again when the price drops." }
+}

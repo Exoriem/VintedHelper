@@ -1,3 +1,6 @@
+// W Chrome to service worker z jednym plikiem; Firefox bierze listę z manifestu.
+if (typeof importScripts === 'function') importScripts('i18n.js');
+
 // Rozszerzenie wczytane z folderu czyta pliki prosto z dysku, więc po "git pull"
 // manifest na dysku ma nowszą wersję niż ta, która działa. Wtedy się przeładowujemy.
 async function checkUpdate() {
@@ -54,14 +57,16 @@ updateOncePerSession().catch(() => {});
 
 async function announce() {
     const { version } = chrome.runtime.getManifest();
-    const { reloadedFor, announcedFor } = await chrome.storage.local.get(['reloadedFor', 'announcedFor']);
+    const { reloadedFor, announcedFor, settings } =
+        await chrome.storage.local.get(['reloadedFor', 'announcedFor', 'settings']);
     if (reloadedFor !== version || announcedFor === version) return;
     await chrome.storage.local.set({ announcedFor: version });
+    I18N.use(settings);
     await chrome.notifications.create('updated', {
         type: 'basic',
         iconUrl: 'icons/128.png',
-        title: 'Vinted Helper zaktualizowany',
-        message: `Działa już wersja ${version}.`,
+        title: I18N.t('updatedTitle'),
+        message: I18N.t('updatedText', version),
     });
 }
 announce().catch(() => {});

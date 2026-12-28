@@ -6,6 +6,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
+process.env.LANGUAGE = 'pl'; // język przeglądarki, a więc i rozszerzenia
+
 test('samoczynna aktualizacja', async t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vh-'));
     fs.cpSync(path.join(__dirname, '../extension'), dir, { recursive: true });

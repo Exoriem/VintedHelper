@@ -15,6 +15,7 @@ const VH = {
         priceTracking: true,
         hidePromoted: false,
         onProfiles: false,
+        language: null, // 'pl' | 'en' | null = według przeglądarki
     },
 
     parsePrice(raw) {

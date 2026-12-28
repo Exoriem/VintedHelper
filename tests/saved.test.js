@@ -3,6 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
 const { chromium } = require('playwright');
+
+process.env.LANGUAGE = 'pl'; // język przeglądarki, a więc i rozszerzenia
 const VH = require('../extension/shared.js');
 
 const EXT = path.join(__dirname, '../extension');

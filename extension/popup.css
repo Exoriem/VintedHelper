@@ -67,5 +67,9 @@ li.empty { padding: 4px 0; color: var(--muted); }
 form { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--accent); border-radius: 9px; }
 input[type=text] { width: 100%; padding: 7px 9px; border: 1px solid var(--muted); border-radius: 7px; background: var(--bg); color: inherit; font: inherit; }
 .primary { background: var(--accent); color: #fff; }
+select { padding: 5px 8px; border: 0; border-radius: 7px; background: var(--soft); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.author { display: grid; justify-items: center; gap: 5px; padding: 10px; border-radius: 9px; background: var(--soft); }
+.author a { display: flex; align-items: center; gap: 7px; color: light-dark(#00656e, #6bb8ff); text-decoration: none; }
+.author a:hover { text-decoration: underline; }
 footer { padding: 0 16px 12px; color: var(--muted); text-align: center; }
 footer button { padding: 2px 8px; }

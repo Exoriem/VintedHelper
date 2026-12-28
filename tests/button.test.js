@@ -9,6 +9,8 @@ const http = require('node:http');
 const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 
+process.env.LANGUAGE = 'pl'; // język przeglądarki, a więc i rozszerzenia
+
 for (const kind of ['git', 'zip']) test(`przycisk aktualizacji: ${kind}`, { skip: !process.env.PWSH && 'brak PWSH' }, async t => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vh-'));
     const at = (...p) => path.join(tmp, ...p);

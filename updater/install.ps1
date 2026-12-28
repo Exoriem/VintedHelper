@@ -16,3 +16,4 @@ foreach ($browser in 'Google\Chrome', 'Chromium', 'Microsoft\Edge', 'BraveSoftwa
     Set-Item -Path $key -Value $manifest
 }
 Write-Host 'Gotowe. Przycisk aktualizacji w rozszerzeniu juz dziala.'
+Write-Host 'Done. The update button in the extension works now.'

@@ -13,6 +13,7 @@
     // Tu ukrywanie tylko by przeszkadzało.
     const EXCLUDED = /favourite|^\/(inbox|settings|checkout|transaction|wallet|items\/new)/;
 
+    const { t: tr } = I18N;
     const root = document.documentElement;
     const store = chrome.storage.local;
 
@@ -348,7 +349,6 @@
             };
             const next = document.createElement('button');
             next.type = 'button';
-            next.textContent = 'Następna strona →';
             next.onclick = () => nextPageLink()?.click();
             box.append(label, button, next);
             shadow.append(style, box);
@@ -357,9 +357,10 @@
         }
         const nothingNew = !count.fresh;
         pill.host.style.display = '';
-        pill.label.textContent = view.revealed ? `Widziane: ${total}`
-            : nothingNew ? `Nic nowego – ukryto ${total}` : `Ukryto widziane: ${total}`;
-        pill.button.textContent = view.revealed ? 'Ukryj' : 'Pokaż';
+        pill.label.textContent = view.revealed ? tr('pillSeen', total)
+            : nothingNew ? tr('pillNothingNew', total) : tr('pillHidden', total);
+        pill.button.textContent = tr(view.revealed ? 'hide' : 'show');
+        pill.next.textContent = tr('nextPage');
         pill.next.hidden = !nothingNew || !nextPageLink();
     }
 
@@ -440,6 +441,7 @@
     async function init() {
         checkUpdate();
         settings = { ...VH.DEFAULTS, ...(await store.get('settings')).settings };
+        I18N.use(settings);
         await migrateUserscript();
         newView(performance.getEntriesByType('navigation')[0]?.type === 'back_forward');
         commitPageItem();
@@ -450,7 +452,10 @@
             if (changes.reloadedFor && !document.hidden && !isTyping()) {
                 setTimeout(() => location.reload(), 1500);
             }
-            if (changes.settings) settings = { ...VH.DEFAULTS, ...changes.settings.newValue };
+            if (changes.settings) {
+                settings = { ...VH.DEFAULTS, ...changes.settings.newValue };
+                I18N.use(settings);
+            }
             if (changes.dataRev) newView(); // wyczyszczono lub zaimportowano historię
             if (changes.settings || changes.dataRev) schedule();
         });

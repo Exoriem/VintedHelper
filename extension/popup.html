@@ -8,69 +8,78 @@
 <body>
 <header>
     <h1>Vinted Helper <small id="version"></small></h1>
-    <label class="switch"><input type="checkbox" data-setting="enabled" aria-label="Włącz rozszerzenie"><i></i></label>
+    <label class="switch"><input type="checkbox" data-setting="enabled" data-i18n-aria-label="enable"><i></i></label>
 </header>
 <nav role="tablist">
-    <button type="button" role="tab" id="tab-saved" aria-controls="saved">Zapisane</button>
-    <button type="button" role="tab" id="tab-options" aria-controls="options">Ustawienia</button>
+    <button type="button" role="tab" id="tab-saved" aria-controls="saved" data-i18n="tabSaved"></button>
+    <button type="button" role="tab" id="tab-options" aria-controls="options" data-i18n="tabOptions"></button>
 </nav>
 <div class="pad" id="top">
-    <div id="update" hidden><span id="update-text"></span> <button type="button" id="update-btn" hidden>Aktualizuj</button></div>
+    <div id="update" hidden><span id="update-text"></span> <button type="button" id="update-btn" hidden data-i18n="update"></button></div>
 </div>
 <main id="saved">
     <section>
-        <h2>Wyszukiwania <button type="button" id="add-search">+ Zapisz obecne</button></h2>
+        <h2><span data-i18n="searches"></span> <button type="button" id="add-search" data-i18n="saveCurrent"></button></h2>
         <ul id="searches"></ul>
     </section>
     <section>
-        <h2>Zestawy filtrów <button type="button" id="add-filter">+ Zapisz obecne</button></h2>
+        <h2><span data-i18n="filterSets"></span> <button type="button" id="add-filter" data-i18n="saveCurrent"></button></h2>
         <ul id="filters"></ul>
     </section>
     <form id="save-form" hidden>
         <label for="save-name" id="save-label"></label>
         <input type="text" id="save-name" maxlength="80" required autocomplete="off">
-        <div><button type="submit" class="primary">Zapisz</button> <button type="button" id="save-cancel">Anuluj</button></div>
+        <div><button type="submit" class="primary" data-i18n="save"></button> <button type="button" id="save-cancel" data-i18n="cancel"></button></div>
     </form>
 </main>
 <main id="options" hidden>
     <section>
-        <h2>Widziane ogłoszenia</h2>
-        <div class="seg" role="radiogroup" aria-label="Widziane ogłoszenia">
-            <label><input type="radio" name="mode" value="hide"><span>Ukryj</span></label>
-            <label><input type="radio" name="mode" value="dim"><span>Przygaś</span></label>
+        <h2 data-i18n="seenItems"></h2>
+        <div class="seg" role="radiogroup" data-i18n-aria-label="seenItems">
+            <label><input type="radio" name="mode" value="hide"><span data-i18n="hide"></span></label>
+            <label><input type="radio" name="mode" value="dim"><span data-i18n="dim"></span></label>
         </div>
         <div id="dim-options">
-            <label class="range"><span>Widoczność <output id="opacity-out"></output></span>
+            <label class="range"><span><span data-i18n="visibility"></span> <output id="opacity-out"></output></span>
                 <input type="range" id="opacity" min="5" max="75" step="5"></label>
-            <label class="row"><span>Czarno-białe</span>
+            <label class="row"><span data-i18n="grayscale"></span>
                 <span class="switch"><input type="checkbox" data-setting="grayscale"><i></i></span></label>
         </div>
-        <label class="range"><span>Zalicz jako widziane po <output id="dwell-out"></output></span>
+        <label class="range"><span><span data-i18n="dwell"></span> <output id="dwell-out"></output></span>
             <input type="range" id="dwell" min="0.5" max="5" step="0.1"></label>
-        <label class="row"><span>Pokaż znowu po obniżce ceny</span>
+        <label class="row"><span data-i18n="priceDrop"></span>
             <span class="switch"><input type="checkbox" data-setting="priceTracking"><i></i></span></label>
-        <label class="row"><span>Ukrywaj też na profilach sprzedawców</span>
+        <label class="row"><span data-i18n="onProfiles"></span>
             <span class="switch"><input type="checkbox" data-setting="onProfiles"><i></i></span></label>
     </section>
     <section>
-        <h2>Reklamy</h2>
-        <label class="row"><span>Ukryj promowane oferty i szafy</span>
+        <h2 data-i18n="ads"></h2>
+        <label class="row"><span data-i18n="hidePromoted"></span>
             <span class="switch"><input type="checkbox" data-setting="hidePromoted"><i></i></span></label>
     </section>
     <section>
-        <h2>Historia <span class="stat"><b id="count">…</b> widzianych</span></h2>
+        <h2><span data-i18n="history"></span> <span class="stat"><b id="count">…</b> <span data-i18n="seenCount"></span></span></h2>
         <div class="buttons">
-            <button type="button" id="export" title="Zapisz historię, wyszukiwania i zestawy filtrów do pliku">Eksport</button>
-            <button type="button" id="import" title="Wczytaj plik z eksportu">Import</button>
-            <button type="button" id="clear" class="danger" title="Usuń historię widzianych; wyszukiwania i filtry zostają">Wyczyść</button>
+            <button type="button" id="export" data-i18n-title="exportHint" data-i18n="export"></button>
+            <button type="button" id="import" data-i18n-title="importHint" data-i18n="import"></button>
+            <button type="button" id="clear" class="danger" data-i18n-title="clearHint" data-i18n="clear"></button>
+        </div>
+    </section>
+    <section>
+        <label class="row"><span>Język / Language</span>
+            <select id="language"><option value="pl">Polski</option><option value="en">English</option></select></label>
+        <div class="author">
+            <span><span data-i18n="author"></span> <b>Exoriem</b></span>
+            <a href="https://github.com/Exoriem" target="_blank" rel="noreferrer"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg> https://github.com/Exoriem</a>
         </div>
     </section>
 </main>
 <footer>
     <input type="file" id="file" accept=".json,.txt,application/json" hidden>
-    <p role="status"><span id="msg"></span> <button type="button" id="undo" hidden>Cofnij</button></p>
+    <p role="status"><span id="msg"></span> <button type="button" id="undo" hidden data-i18n="undo"></button></p>
 </footer>
 <script src="shared.js"></script>
+<script src="i18n.js"></script>
 <script src="popup.js"></script>
 <script src="saved.js"></script>
 </body>
